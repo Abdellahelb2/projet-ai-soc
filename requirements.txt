@@ -1,0 +1,6 @@
+numpy>=2.0
+pandas>=2.2
+scikit-learn>=1.5
+torch>=2.6
+adversarial-robustness-toolbox>=1.20
+packaging>=24.0

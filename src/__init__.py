@@ -1,0 +1,1 @@
+"""Red Team laboratory package."""

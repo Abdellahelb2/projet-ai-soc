@@ -1,5 +1,42 @@
 # Blue Team - AI SOC Simulator & SOAR
 
+## Remise Red → Blue R1–R3
+
+La commande principale Blue Team entraîne le MLP TensorFlow et produit la remise R3 à partir des preuves archivées dans `../data/red_handoff/`. Depuis ce dossier, après avoir installé les dépendances et placé le CSV UNSW-NB15 dans `../data/` :
+
+```powershell
+python -m src.cli handoff
+```
+
+La commande réutilise `../src/dataset.py` avec 6 000 lignes, une partition de test à 30 % et la graine 42. Les 1 800 lignes de test sont conservées dans leur ordre d’origine. Les vecteurs identiques à des flux de rejeu ou de test sont retirés de la partition de développement avant de réserver 20 % du reste à la validation. Le scaler et les modèles sont ajustés sur l’entraînement uniquement. Le CSV doit correspondre au SHA-256 de la fiche réseau.
+
+La version utilisée pour le rejeu fourni correspond à cette [copie du CSV UNSW-NB15 vérifiée par SHA-256](https://github.com/Nir-J/ML-Projects/blob/master/UNSW-Network_Packet_Classification/UNSW_NB15_testing-set.csv).
+
+Chaque exécution crée un dossier horodaté sous `output/handoff/`, avec les fichiers suivants.
+
+| Fichier | Contenu |
+| --- | --- |
+| `blue_mlp.keras` | MLP principal TensorFlow avec 19 entrées. |
+| `e5_detector.keras` | MLP TensorFlow défendu, avec neutralisation de `sttl` et `ct_state_ttl` intégrée au modèle. |
+| `scaler.joblib` | StandardScaler commun aux deux modèles. |
+| `blue_handoff_report.json` | Métriques de test, ablation du RandomForest et résultat des trois scénarios. |
+| `soar_audit.jsonl` | Playbooks et décisions de triage simulés pour les alertes du rejeu. |
+
+```python
+from pathlib import Path
+from src.handoff_model import HandoffDetector
+
+detector = HandoffDetector.load(Path("output/handoff/<exécution>"))
+labels = detector.predict(X)
+attack_probabilities = detector.predict_proba(X)
+```
+
+`X` est une matrice de valeurs brutes dans l’ordre de `UNSW_FEATURES`, ou un DataFrame dont les 19 colonnes portent leurs noms UNSW-NB15. `predict_proba` renvoie une probabilité d’attaque par ligne. `predict` applique le seuil de 0,50 et renvoie des entiers 0 ou 1.
+
+Les connexions et logs HTTP sont détectés par fenêtre de 60 secondes, après cinq événements suspects parmi les dix dernières observations d’une même source et cible. Le délai correspond à la chronologie des logs. Les flux UNSW utilisent le MLP E5 et le délai jusqu’au premier vrai positif est mesuré pendant le rejeu local. Le CSV synthétique de synthèse est évalué à part avec un seuil de 0,25 sur les taux d’échecs de connexion et d’erreurs HTTP. Les réactions SOAR sont simulées.
+
+Le reste de ce document décrit les commandes explicites `demo` et `red-replay` du simulateur historique.
+
 This folder contains the standalone **Blue Team** half of the EMSI *AI-Powered Red Team & Blue Team* project (`../Projet-AI.docx`). It ingests `UNSW-NB15` and Red Team's scenario traces (`../output/scenarios/`), runs multi-model detection, triages alerts with a Q-learning agent, executes simulated SOAR playbooks, and defends against ART adversarial attacks.
 
 ## Implemented Requirements

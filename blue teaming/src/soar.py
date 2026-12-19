@@ -1,4 +1,4 @@
-"""Module D (D1-D5): SOAR prioritization, 4 playbooks, interactive analyst decisions, and audit log."""
+"""Module D (D1-D5): SOAR prioritization, playbooks, analyst decisions, and audit log."""
 
 import json
 from datetime import datetime, timezone
@@ -44,6 +44,15 @@ PLAYBOOKS = {
             "Monitor source IP across sliding 100-flow window",
         ],
     },
+    "PB-05-HTTP-ERROR-TRIAGE": {
+        "name": "Triage des erreurs HTTP",
+        "trigger": "Burst of 401, 403, or 404 responses in HTTP replay",
+        "simulated_steps": [
+            "Correlate HTTP response codes by source and target",
+            "Review requested paths and timestamps in the archived logs",
+            "Open a simulated web telemetry investigation ticket",
+        ],
+    },
 }
 
 
@@ -86,6 +95,8 @@ def select_playbook(
     """Select specialized SOAR playbook (D3) and simulated response action (D4)."""
     if event_type == "failed_login_burst":
         playbook_id = "PB-01-BRUTE-FORCE"
+    elif event_type == "http_error_burst":
+        playbook_id = "PB-05-HTTP-ERROR-TRIAGE"
     elif predicted_family in ("DoS", "Fuzzers"):
         playbook_id = "PB-02-DOS-MITIGATION"
     elif predicted_family in ("Exploits", "Backdoor", "Shellcode", "Worms"):

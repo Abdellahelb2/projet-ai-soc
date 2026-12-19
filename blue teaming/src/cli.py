@@ -6,7 +6,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .data_prep import RED_NETWORK_SCENARIO_ID, load_blue_dataset, load_red_team_scenarios
-from .defense import evaluate_e5_defense
 from .detectors import train_detection_suite
 from .rl_triage import train_rl_triage_agent
 from .soc_simulator import replay_red_network_trace, run_soc_simulation
@@ -34,6 +33,8 @@ def _train_blue_models(dataset: dict):
 
 
 def run_demo() -> dict:
+    from .defense import evaluate_e5_defense
+
     OUTPUT.mkdir(parents=True, exist_ok=True)
     audit_path = OUTPUT / "soar_audit.jsonl"
 
@@ -93,8 +94,17 @@ def run_red_replay() -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Blue Team AI SOC Simulator & SOAR")
-    parser.add_argument("command", choices=["demo", "red-replay"], nargs="?", default="demo")
+    parser.add_argument("command", choices=["demo", "red-replay", "handoff"], nargs="?", default="handoff")
+    parser.add_argument("--dataset", type=Path, help="Original UNSW-NB15 CSV for the handoff command")
     args = parser.parse_args()
+    if args.command == "handoff":
+        from .data_prep import DEFAULT_UNSW_PATH
+        from .handoff import run_handoff
+
+        print(run_handoff(args.dataset or DEFAULT_UNSW_PATH, OUTPUT / "handoff"))
+        return
+    if args.dataset is not None:
+        parser.error("--dataset is available only with handoff")
     if args.command == "red-replay":
         print(json.dumps(run_red_replay(), indent=2))
         return

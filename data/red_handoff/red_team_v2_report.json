@@ -1,0 +1,1595 @@
+{
+  "generated_at": "2026-12-19T14:02:55.933297+00:00",
+  "threat_model": {
+    "controllable_features": [
+      "dur",
+      "spkts",
+      "sbytes"
+    ],
+    "derived_recomputed": [
+      "rate",
+      "sload",
+      "smean",
+      "sinpkt"
+    ],
+    "constraints": "hausse uniquement, plafond orig*(1+budget), entiers arrondis, invariants recalculés, côté serveur et ct_* figés",
+    "budgets": [
+      0.1,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "main_attack": "PGD sous contraintes (projection à chaque pas, 40 pas x 3 redémarrages), budget +50 %",
+    "art_baselines": "ART FGSM et ART PGD avec masque, projection après coup (E6)"
+  },
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "summary": {
+    "recall_clean": {
+      "mean": 0.7868,
+      "std": 0.0104
+    },
+    "recall_round1_attack": {
+      "mean": 0.5535,
+      "std": 0.0246
+    },
+    "recall_round2_defense_clean": {
+      "mean": 0.7806,
+      "std": 0.0184
+    },
+    "recall_round2_defense_on_old_adv": {
+      "mean": 0.9268,
+      "std": 0.0235
+    },
+    "recall_round3_adaptive_attack": {
+      "mean": 0.7437,
+      "std": 0.0249
+    },
+    "evasion_round3": {
+      "mean": 0.0475,
+      "std": 0.0102
+    },
+    "curve": [
+      {
+        "method": "fgsm",
+        "budget": 0.1,
+        "recall": {
+          "mean": 0.7545,
+          "std": 0.0158
+        },
+        "invalid_rate_without_mask": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      },
+      {
+        "method": "fgsm",
+        "budget": 0.25,
+        "recall": {
+          "mean": 0.7305,
+          "std": 0.0148
+        },
+        "invalid_rate_without_mask": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      },
+      {
+        "method": "fgsm",
+        "budget": 0.5,
+        "recall": {
+          "mean": 0.6132,
+          "std": 0.0281
+        },
+        "invalid_rate_without_mask": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      },
+      {
+        "method": "fgsm",
+        "budget": 1.0,
+        "recall": {
+          "mean": 0.5388,
+          "std": 0.0495
+        },
+        "invalid_rate_without_mask": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      },
+      {
+        "method": "pgd",
+        "budget": 0.1,
+        "recall": {
+          "mean": 0.7548,
+          "std": 0.0169
+        },
+        "invalid_rate_without_mask": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      },
+      {
+        "method": "pgd",
+        "budget": 0.25,
+        "recall": {
+          "mean": 0.7246,
+          "std": 0.0224
+        },
+        "invalid_rate_without_mask": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      },
+      {
+        "method": "pgd",
+        "budget": 0.5,
+        "recall": {
+          "mean": 0.6139,
+          "std": 0.0402
+        },
+        "invalid_rate_without_mask": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      },
+      {
+        "method": "pgd",
+        "budget": 1.0,
+        "recall": {
+          "mean": 0.5234,
+          "std": 0.071
+        },
+        "invalid_rate_without_mask": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      },
+      {
+        "method": "constrained_pgd",
+        "budget": 0.1,
+        "recall": {
+          "mean": 0.7406,
+          "std": 0.0119
+        },
+        "invalid_rate_without_mask": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      {
+        "method": "constrained_pgd",
+        "budget": 0.25,
+        "recall": {
+          "mean": 0.6837,
+          "std": 0.0166
+        },
+        "invalid_rate_without_mask": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      {
+        "method": "constrained_pgd",
+        "budget": 0.5,
+        "recall": {
+          "mean": 0.5535,
+          "std": 0.0246
+        },
+        "invalid_rate_without_mask": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      },
+      {
+        "method": "constrained_pgd",
+        "budget": 1.0,
+        "recall": {
+          "mean": 0.4292,
+          "std": 0.0558
+        },
+        "invalid_rate_without_mask": {
+          "mean": 0.0,
+          "std": 0.0
+        }
+      }
+    ],
+    "transfer_recall": {
+      "logistic_regression": {
+        "clean": {
+          "mean": 0.7169,
+          "std": 0.0242
+        },
+        "adv_from_mlp": {
+          "mean": 0.6369,
+          "std": 0.0348
+        }
+      },
+      "random_forest": {
+        "clean": {
+          "mean": 0.7901,
+          "std": 0.0185
+        },
+        "adv_from_mlp": {
+          "mean": 0.7412,
+          "std": 0.0236
+        }
+      }
+    },
+    "sttl_shortcut_recall": {
+      "pytorch_mlp": {
+        "mean": 0.1683,
+        "std": 0.1091
+      },
+      "logistic_regression": {
+        "mean": 0.3296,
+        "std": 0.1988
+      },
+      "random_forest": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "pytorch_mlp_clean": {
+        "mean": 0.7868,
+        "std": 0.0104
+      },
+      "logistic_regression_clean": {
+        "mean": 0.7169,
+        "std": 0.0242
+      },
+      "random_forest_clean": {
+        "mean": 0.7901,
+        "std": 0.0185
+      }
+    },
+    "a4_f1": {
+      "ai": {
+        "mean": 0.9348,
+        "std": 0.0155
+      },
+      "rule_fixed_025": {
+        "mean": 0.9222,
+        "std": 0.022
+      },
+      "rule_tuned": {
+        "mean": 0.9195,
+        "std": 0.0195
+      }
+    }
+  },
+  "runs": [
+    {
+      "seed": 0,
+      "clean": {
+        "tp": 523,
+        "tn": 1070,
+        "fp": 80,
+        "fn": 127,
+        "accuracy": 0.885,
+        "recall": 0.8046,
+        "false_negative_rate": 0.1954,
+        "precision": 0.8673,
+        "f1": 0.8348
+      },
+      "robustness_curve": [
+        {
+          "method": "fgsm",
+          "budget": 0.1,
+          "recall": 0.7785,
+          "f1": 0.8188,
+          "fnr": 0.2215,
+          "evasion_rate": 0.0325,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "fgsm",
+          "budget": 0.25,
+          "recall": 0.7523,
+          "f1": 0.8023,
+          "fnr": 0.2477,
+          "evasion_rate": 0.065,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "fgsm",
+          "budget": 0.5,
+          "recall": 0.6585,
+          "f1": 0.7392,
+          "fnr": 0.3415,
+          "evasion_rate": 0.1816,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "fgsm",
+          "budget": 1.0,
+          "recall": 0.5985,
+          "f1": 0.6953,
+          "fnr": 0.4015,
+          "evasion_rate": 0.2562,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "pgd",
+          "budget": 0.1,
+          "recall": 0.78,
+          "f1": 0.8197,
+          "fnr": 0.22,
+          "evasion_rate": 0.0306,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "pgd",
+          "budget": 0.25,
+          "recall": 0.7569,
+          "f1": 0.8052,
+          "fnr": 0.2431,
+          "evasion_rate": 0.0593,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "pgd",
+          "budget": 0.5,
+          "recall": 0.6708,
+          "f1": 0.7479,
+          "fnr": 0.3292,
+          "evasion_rate": 0.1663,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "pgd",
+          "budget": 1.0,
+          "recall": 0.5769,
+          "f1": 0.6787,
+          "fnr": 0.4231,
+          "evasion_rate": 0.283,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "constrained_pgd",
+          "budget": 0.1,
+          "recall": 0.7569,
+          "f1": 0.8052,
+          "fnr": 0.2431,
+          "evasion_rate": 0.0593,
+          "invalid_rate_without_mask": 0.0
+        },
+        {
+          "method": "constrained_pgd",
+          "budget": 0.25,
+          "recall": 0.7108,
+          "f1": 0.7752,
+          "fnr": 0.2892,
+          "evasion_rate": 0.1166,
+          "invalid_rate_without_mask": 0.0
+        },
+        {
+          "method": "constrained_pgd",
+          "budget": 0.5,
+          "recall": 0.5938,
+          "f1": 0.6918,
+          "fnr": 0.4062,
+          "evasion_rate": 0.262,
+          "invalid_rate_without_mask": 0.0
+        },
+        {
+          "method": "constrained_pgd",
+          "budget": 1.0,
+          "recall": 0.4862,
+          "f1": 0.6042,
+          "fnr": 0.5138,
+          "evasion_rate": 0.3958,
+          "invalid_rate_without_mask": 0.0
+        }
+      ],
+      "round1_attack": {
+        "tp": 386,
+        "tn": 1070,
+        "fp": 80,
+        "fn": 264,
+        "accuracy": 0.8089,
+        "recall": 0.5938,
+        "false_negative_rate": 0.4062,
+        "precision": 0.8283,
+        "f1": 0.6918
+      },
+      "transfer": {
+        "logistic_regression": {
+          "clean": {
+            "tp": 449,
+            "tn": 920,
+            "fp": 230,
+            "fn": 201,
+            "accuracy": 0.7606,
+            "recall": 0.6908,
+            "false_negative_rate": 0.3092,
+            "precision": 0.6613,
+            "f1": 0.6757
+          },
+          "adv_from_mlp": {
+            "tp": 433,
+            "tn": 920,
+            "fp": 230,
+            "fn": 217,
+            "accuracy": 0.7517,
+            "recall": 0.6662,
+            "false_negative_rate": 0.3338,
+            "precision": 0.6531,
+            "f1": 0.6596
+          }
+        },
+        "random_forest": {
+          "clean": {
+            "tp": 529,
+            "tn": 1101,
+            "fp": 49,
+            "fn": 121,
+            "accuracy": 0.9056,
+            "recall": 0.8138,
+            "false_negative_rate": 0.1862,
+            "precision": 0.9152,
+            "f1": 0.8616
+          },
+          "adv_from_mlp": {
+            "tp": 474,
+            "tn": 1101,
+            "fp": 49,
+            "fn": 176,
+            "accuracy": 0.875,
+            "recall": 0.7292,
+            "false_negative_rate": 0.2708,
+            "precision": 0.9063,
+            "f1": 0.8082
+          }
+        }
+      },
+      "round2_defense_clean": {
+        "tp": 525,
+        "tn": 1047,
+        "fp": 103,
+        "fn": 125,
+        "accuracy": 0.8733,
+        "recall": 0.8077,
+        "false_negative_rate": 0.1923,
+        "precision": 0.836,
+        "f1": 0.8216
+      },
+      "round2_defense_on_old_adv": {
+        "tp": 604,
+        "tn": 1047,
+        "fp": 103,
+        "fn": 46,
+        "accuracy": 0.9172,
+        "recall": 0.9292,
+        "false_negative_rate": 0.0708,
+        "precision": 0.8543,
+        "f1": 0.8902
+      },
+      "round3_adaptive_attack": {
+        "tp": 507,
+        "tn": 1047,
+        "fp": 103,
+        "fn": 143,
+        "accuracy": 0.8633,
+        "recall": 0.78,
+        "false_negative_rate": 0.22,
+        "precision": 0.8311,
+        "f1": 0.8048
+      },
+      "round3_evasion_rate": 0.0343,
+      "sttl_shortcut": {
+        "normal_ttl_used": 31.0,
+        "pytorch_mlp": 0.1462,
+        "logistic_regression": 0.2785,
+        "random_forest": 0.0,
+        "pytorch_mlp_clean": 0.8046,
+        "logistic_regression_clean": 0.6908,
+        "random_forest_clean": 0.8138
+      }
+    },
+    {
+      "seed": 1,
+      "clean": {
+        "tp": 511,
+        "tn": 1058,
+        "fp": 92,
+        "fn": 139,
+        "accuracy": 0.8717,
+        "recall": 0.7862,
+        "false_negative_rate": 0.2138,
+        "precision": 0.8474,
+        "f1": 0.8156
+      },
+      "robustness_curve": [
+        {
+          "method": "fgsm",
+          "budget": 0.1,
+          "recall": 0.7585,
+          "f1": 0.7984,
+          "fnr": 0.2415,
+          "evasion_rate": 0.0352,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "fgsm",
+          "budget": 0.25,
+          "recall": 0.7415,
+          "f1": 0.7876,
+          "fnr": 0.2585,
+          "evasion_rate": 0.0568,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "fgsm",
+          "budget": 0.5,
+          "recall": 0.6092,
+          "f1": 0.696,
+          "fnr": 0.3908,
+          "evasion_rate": 0.225,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "fgsm",
+          "budget": 1.0,
+          "recall": 0.56,
+          "f1": 0.6582,
+          "fnr": 0.44,
+          "evasion_rate": 0.2877,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "pgd",
+          "budget": 0.1,
+          "recall": 0.7585,
+          "f1": 0.7984,
+          "fnr": 0.2415,
+          "evasion_rate": 0.0352,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "pgd",
+          "budget": 0.25,
+          "recall": 0.7338,
+          "f1": 0.7826,
+          "fnr": 0.2662,
+          "evasion_rate": 0.0665,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "pgd",
+          "budget": 0.5,
+          "recall": 0.6092,
+          "f1": 0.696,
+          "fnr": 0.3908,
+          "evasion_rate": 0.225,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "pgd",
+          "budget": 1.0,
+          "recall": 0.5462,
+          "f1": 0.6472,
+          "fnr": 0.4538,
+          "evasion_rate": 0.3053,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "constrained_pgd",
+          "budget": 0.1,
+          "recall": 0.7446,
+          "f1": 0.7896,
+          "fnr": 0.2554,
+          "evasion_rate": 0.0528,
+          "invalid_rate_without_mask": 0.0
+        },
+        {
+          "method": "constrained_pgd",
+          "budget": 0.25,
+          "recall": 0.6815,
+          "f1": 0.7477,
+          "fnr": 0.3185,
+          "evasion_rate": 0.1331,
+          "invalid_rate_without_mask": 0.0
+        },
+        {
+          "method": "constrained_pgd",
+          "budget": 0.5,
+          "recall": 0.5477,
+          "f1": 0.6485,
+          "fnr": 0.4523,
+          "evasion_rate": 0.3033,
+          "invalid_rate_without_mask": 0.0
+        },
+        {
+          "method": "constrained_pgd",
+          "budget": 1.0,
+          "recall": 0.44,
+          "f1": 0.5564,
+          "fnr": 0.56,
+          "evasion_rate": 0.4403,
+          "invalid_rate_without_mask": 0.0
+        }
+      ],
+      "round1_attack": {
+        "tp": 356,
+        "tn": 1058,
+        "fp": 92,
+        "fn": 294,
+        "accuracy": 0.7856,
+        "recall": 0.5477,
+        "false_negative_rate": 0.4523,
+        "precision": 0.7946,
+        "f1": 0.6485
+      },
+      "transfer": {
+        "logistic_regression": {
+          "clean": {
+            "tp": 483,
+            "tn": 952,
+            "fp": 198,
+            "fn": 167,
+            "accuracy": 0.7972,
+            "recall": 0.7431,
+            "false_negative_rate": 0.2569,
+            "precision": 0.7093,
+            "f1": 0.7258
+          },
+          "adv_from_mlp": {
+            "tp": 437,
+            "tn": 952,
+            "fp": 198,
+            "fn": 213,
+            "accuracy": 0.7717,
+            "recall": 0.6723,
+            "false_negative_rate": 0.3277,
+            "precision": 0.6882,
+            "f1": 0.6802
+          }
+        },
+        "random_forest": {
+          "clean": {
+            "tp": 524,
+            "tn": 1093,
+            "fp": 57,
+            "fn": 126,
+            "accuracy": 0.8983,
+            "recall": 0.8062,
+            "false_negative_rate": 0.1938,
+            "precision": 0.9019,
+            "f1": 0.8513
+          },
+          "adv_from_mlp": {
+            "tp": 501,
+            "tn": 1093,
+            "fp": 57,
+            "fn": 149,
+            "accuracy": 0.8856,
+            "recall": 0.7708,
+            "false_negative_rate": 0.2292,
+            "precision": 0.8978,
+            "f1": 0.8295
+          }
+        }
+      },
+      "round2_defense_clean": {
+        "tp": 510,
+        "tn": 1034,
+        "fp": 116,
+        "fn": 140,
+        "accuracy": 0.8578,
+        "recall": 0.7846,
+        "false_negative_rate": 0.2154,
+        "precision": 0.8147,
+        "f1": 0.7994
+      },
+      "round2_defense_on_old_adv": {
+        "tp": 617,
+        "tn": 1034,
+        "fp": 116,
+        "fn": 33,
+        "accuracy": 0.9172,
+        "recall": 0.9492,
+        "false_negative_rate": 0.0508,
+        "precision": 0.8417,
+        "f1": 0.8923
+      },
+      "round3_adaptive_attack": {
+        "tp": 483,
+        "tn": 1034,
+        "fp": 116,
+        "fn": 167,
+        "accuracy": 0.8428,
+        "recall": 0.7431,
+        "false_negative_rate": 0.2569,
+        "precision": 0.8063,
+        "f1": 0.7734
+      },
+      "round3_evasion_rate": 0.0529,
+      "sttl_shortcut": {
+        "normal_ttl_used": 31.0,
+        "pytorch_mlp": 0.1615,
+        "logistic_regression": 0.7123,
+        "random_forest": 0.0,
+        "pytorch_mlp_clean": 0.7862,
+        "logistic_regression_clean": 0.7431,
+        "random_forest_clean": 0.8062
+      }
+    },
+    {
+      "seed": 2,
+      "clean": {
+        "tp": 502,
+        "tn": 1065,
+        "fp": 85,
+        "fn": 148,
+        "accuracy": 0.8706,
+        "recall": 0.7723,
+        "false_negative_rate": 0.2277,
+        "precision": 0.8552,
+        "f1": 0.8116
+      },
+      "robustness_curve": [
+        {
+          "method": "fgsm",
+          "budget": 0.1,
+          "recall": 0.7292,
+          "f1": 0.7841,
+          "fnr": 0.2708,
+          "evasion_rate": 0.0558,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "fgsm",
+          "budget": 0.25,
+          "recall": 0.7108,
+          "f1": 0.7719,
+          "fnr": 0.2892,
+          "evasion_rate": 0.0797,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "fgsm",
+          "budget": 0.5,
+          "recall": 0.5846,
+          "f1": 0.6816,
+          "fnr": 0.4154,
+          "evasion_rate": 0.243,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "fgsm",
+          "budget": 1.0,
+          "recall": 0.4538,
+          "f1": 0.5728,
+          "fnr": 0.5462,
+          "evasion_rate": 0.4124,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "pgd",
+          "budget": 0.1,
+          "recall": 0.7277,
+          "f1": 0.7831,
+          "fnr": 0.2723,
+          "evasion_rate": 0.0578,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "pgd",
+          "budget": 0.25,
+          "recall": 0.6877,
+          "f1": 0.7563,
+          "fnr": 0.3123,
+          "evasion_rate": 0.1096,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "pgd",
+          "budget": 0.5,
+          "recall": 0.5554,
+          "f1": 0.6588,
+          "fnr": 0.4446,
+          "evasion_rate": 0.2809,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "pgd",
+          "budget": 1.0,
+          "recall": 0.3938,
+          "f1": 0.5166,
+          "fnr": 0.6062,
+          "evasion_rate": 0.49,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "constrained_pgd",
+          "budget": 0.1,
+          "recall": 0.72,
+          "f1": 0.7781,
+          "fnr": 0.28,
+          "evasion_rate": 0.0677,
+          "invalid_rate_without_mask": 0.0
+        },
+        {
+          "method": "constrained_pgd",
+          "budget": 0.25,
+          "recall": 0.6662,
+          "f1": 0.7414,
+          "fnr": 0.3338,
+          "evasion_rate": 0.1375,
+          "invalid_rate_without_mask": 0.0
+        },
+        {
+          "method": "constrained_pgd",
+          "budget": 0.5,
+          "recall": 0.5169,
+          "f1": 0.6275,
+          "fnr": 0.4831,
+          "evasion_rate": 0.3307,
+          "invalid_rate_without_mask": 0.0
+        },
+        {
+          "method": "constrained_pgd",
+          "budget": 1.0,
+          "recall": 0.3246,
+          "f1": 0.4461,
+          "fnr": 0.6754,
+          "evasion_rate": 0.5797,
+          "invalid_rate_without_mask": 0.0
+        }
+      ],
+      "round1_attack": {
+        "tp": 336,
+        "tn": 1065,
+        "fp": 85,
+        "fn": 314,
+        "accuracy": 0.7783,
+        "recall": 0.5169,
+        "false_negative_rate": 0.4831,
+        "precision": 0.7981,
+        "f1": 0.6275
+      },
+      "transfer": {
+        "logistic_regression": {
+          "clean": {
+            "tp": 457,
+            "tn": 942,
+            "fp": 208,
+            "fn": 193,
+            "accuracy": 0.7772,
+            "recall": 0.7031,
+            "false_negative_rate": 0.2969,
+            "precision": 0.6872,
+            "f1": 0.6951
+          },
+          "adv_from_mlp": {
+            "tp": 381,
+            "tn": 942,
+            "fp": 208,
+            "fn": 269,
+            "accuracy": 0.735,
+            "recall": 0.5862,
+            "false_negative_rate": 0.4138,
+            "precision": 0.6469,
+            "f1": 0.615
+          }
+        },
+        "random_forest": {
+          "clean": {
+            "tp": 508,
+            "tn": 1090,
+            "fp": 60,
+            "fn": 142,
+            "accuracy": 0.8878,
+            "recall": 0.7815,
+            "false_negative_rate": 0.2185,
+            "precision": 0.8944,
+            "f1": 0.8342
+          },
+          "adv_from_mlp": {
+            "tp": 493,
+            "tn": 1090,
+            "fp": 60,
+            "fn": 157,
+            "accuracy": 0.8794,
+            "recall": 0.7585,
+            "false_negative_rate": 0.2415,
+            "precision": 0.8915,
+            "f1": 0.8196
+          }
+        }
+      },
+      "round2_defense_clean": {
+        "tp": 512,
+        "tn": 1040,
+        "fp": 110,
+        "fn": 138,
+        "accuracy": 0.8622,
+        "recall": 0.7877,
+        "false_negative_rate": 0.2123,
+        "precision": 0.8232,
+        "f1": 0.805
+      },
+      "round2_defense_on_old_adv": {
+        "tp": 585,
+        "tn": 1040,
+        "fp": 110,
+        "fn": 65,
+        "accuracy": 0.9028,
+        "recall": 0.9,
+        "false_negative_rate": 0.1,
+        "precision": 0.8417,
+        "f1": 0.8699
+      },
+      "round3_adaptive_attack": {
+        "tp": 493,
+        "tn": 1040,
+        "fp": 110,
+        "fn": 157,
+        "accuracy": 0.8517,
+        "recall": 0.7585,
+        "false_negative_rate": 0.2415,
+        "precision": 0.8176,
+        "f1": 0.7869
+      },
+      "round3_evasion_rate": 0.0371,
+      "sttl_shortcut": {
+        "normal_ttl_used": 31.0,
+        "pytorch_mlp": 0.0692,
+        "logistic_regression": 0.2708,
+        "random_forest": 0.0,
+        "pytorch_mlp_clean": 0.7723,
+        "logistic_regression_clean": 0.7031,
+        "random_forest_clean": 0.7815
+      }
+    },
+    {
+      "seed": 3,
+      "clean": {
+        "tp": 512,
+        "tn": 1061,
+        "fp": 89,
+        "fn": 138,
+        "accuracy": 0.8739,
+        "recall": 0.7877,
+        "false_negative_rate": 0.2123,
+        "precision": 0.8519,
+        "f1": 0.8185
+      },
+      "robustness_curve": [
+        {
+          "method": "fgsm",
+          "budget": 0.1,
+          "recall": 0.7508,
+          "f1": 0.7954,
+          "fnr": 0.2492,
+          "evasion_rate": 0.0469,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "fgsm",
+          "budget": 0.25,
+          "recall": 0.7277,
+          "f1": 0.7805,
+          "fnr": 0.2723,
+          "evasion_rate": 0.0762,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "fgsm",
+          "budget": 0.5,
+          "recall": 0.5846,
+          "f1": 0.6792,
+          "fnr": 0.4154,
+          "evasion_rate": 0.2578,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "fgsm",
+          "budget": 1.0,
+          "recall": 0.5185,
+          "f1": 0.6264,
+          "fnr": 0.4815,
+          "evasion_rate": 0.3418,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "pgd",
+          "budget": 0.1,
+          "recall": 0.7492,
+          "f1": 0.7945,
+          "fnr": 0.2508,
+          "evasion_rate": 0.0488,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "pgd",
+          "budget": 0.25,
+          "recall": 0.7231,
+          "f1": 0.7775,
+          "fnr": 0.2769,
+          "evasion_rate": 0.082,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "pgd",
+          "budget": 0.5,
+          "recall": 0.5908,
+          "f1": 0.6839,
+          "fnr": 0.4092,
+          "evasion_rate": 0.25,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "pgd",
+          "budget": 1.0,
+          "recall": 0.5077,
+          "f1": 0.6174,
+          "fnr": 0.4923,
+          "evasion_rate": 0.3555,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "constrained_pgd",
+          "budget": 0.1,
+          "recall": 0.7415,
+          "f1": 0.7895,
+          "fnr": 0.2585,
+          "evasion_rate": 0.0586,
+          "invalid_rate_without_mask": 0.0
+        },
+        {
+          "method": "constrained_pgd",
+          "budget": 0.25,
+          "recall": 0.6923,
+          "f1": 0.7569,
+          "fnr": 0.3077,
+          "evasion_rate": 0.1211,
+          "invalid_rate_without_mask": 0.0
+        },
+        {
+          "method": "constrained_pgd",
+          "budget": 0.5,
+          "recall": 0.5585,
+          "f1": 0.6588,
+          "fnr": 0.4415,
+          "evasion_rate": 0.291,
+          "invalid_rate_without_mask": 0.0
+        },
+        {
+          "method": "constrained_pgd",
+          "budget": 1.0,
+          "recall": 0.4646,
+          "f1": 0.5802,
+          "fnr": 0.5354,
+          "evasion_rate": 0.4102,
+          "invalid_rate_without_mask": 0.0
+        }
+      ],
+      "round1_attack": {
+        "tp": 363,
+        "tn": 1061,
+        "fp": 89,
+        "fn": 287,
+        "accuracy": 0.7911,
+        "recall": 0.5585,
+        "false_negative_rate": 0.4415,
+        "precision": 0.8031,
+        "f1": 0.6588
+      },
+      "transfer": {
+        "logistic_regression": {
+          "clean": {
+            "tp": 487,
+            "tn": 921,
+            "fp": 229,
+            "fn": 163,
+            "accuracy": 0.7822,
+            "recall": 0.7492,
+            "false_negative_rate": 0.2508,
+            "precision": 0.6802,
+            "f1": 0.713
+          },
+          "adv_from_mlp": {
+            "tp": 393,
+            "tn": 921,
+            "fp": 229,
+            "fn": 257,
+            "accuracy": 0.73,
+            "recall": 0.6046,
+            "false_negative_rate": 0.3954,
+            "precision": 0.6318,
+            "f1": 0.6179
+          }
+        },
+        "random_forest": {
+          "clean": {
+            "tp": 512,
+            "tn": 1102,
+            "fp": 48,
+            "fn": 138,
+            "accuracy": 0.8967,
+            "recall": 0.7877,
+            "false_negative_rate": 0.2123,
+            "precision": 0.9143,
+            "f1": 0.8463
+          },
+          "adv_from_mlp": {
+            "tp": 484,
+            "tn": 1102,
+            "fp": 48,
+            "fn": 166,
+            "accuracy": 0.8811,
+            "recall": 0.7446,
+            "false_negative_rate": 0.2554,
+            "precision": 0.9098,
+            "f1": 0.819
+          }
+        }
+      },
+      "round2_defense_clean": {
+        "tp": 501,
+        "tn": 1064,
+        "fp": 86,
+        "fn": 149,
+        "accuracy": 0.8694,
+        "recall": 0.7708,
+        "false_negative_rate": 0.2292,
+        "precision": 0.8535,
+        "f1": 0.81
+      },
+      "round2_defense_on_old_adv": {
+        "tp": 621,
+        "tn": 1064,
+        "fp": 86,
+        "fn": 29,
+        "accuracy": 0.9361,
+        "recall": 0.9554,
+        "false_negative_rate": 0.0446,
+        "precision": 0.8784,
+        "f1": 0.9153
+      },
+      "round3_adaptive_attack": {
+        "tp": 475,
+        "tn": 1064,
+        "fp": 86,
+        "fn": 175,
+        "accuracy": 0.855,
+        "recall": 0.7308,
+        "false_negative_rate": 0.2692,
+        "precision": 0.8467,
+        "f1": 0.7845
+      },
+      "round3_evasion_rate": 0.0519,
+      "sttl_shortcut": {
+        "normal_ttl_used": 31.0,
+        "pytorch_mlp": 0.3754,
+        "logistic_regression": 0.2554,
+        "random_forest": 0.0,
+        "pytorch_mlp_clean": 0.7877,
+        "logistic_regression_clean": 0.7492,
+        "random_forest_clean": 0.7877
+      }
+    },
+    {
+      "seed": 4,
+      "clean": {
+        "tp": 509,
+        "tn": 1043,
+        "fp": 107,
+        "fn": 141,
+        "accuracy": 0.8622,
+        "recall": 0.7831,
+        "false_negative_rate": 0.2169,
+        "precision": 0.8263,
+        "f1": 0.8041
+      },
+      "robustness_curve": [
+        {
+          "method": "fgsm",
+          "budget": 0.1,
+          "recall": 0.7554,
+          "f1": 0.7869,
+          "fnr": 0.2446,
+          "evasion_rate": 0.0354,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "fgsm",
+          "budget": 0.25,
+          "recall": 0.72,
+          "f1": 0.7641,
+          "fnr": 0.28,
+          "evasion_rate": 0.0806,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "fgsm",
+          "budget": 0.5,
+          "recall": 0.6292,
+          "f1": 0.7015,
+          "fnr": 0.3708,
+          "evasion_rate": 0.1965,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "fgsm",
+          "budget": 1.0,
+          "recall": 0.5631,
+          "f1": 0.6518,
+          "fnr": 0.4369,
+          "evasion_rate": 0.2809,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "pgd",
+          "budget": 0.1,
+          "recall": 0.7585,
+          "f1": 0.7888,
+          "fnr": 0.2415,
+          "evasion_rate": 0.0314,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "pgd",
+          "budget": 0.25,
+          "recall": 0.7215,
+          "f1": 0.7651,
+          "fnr": 0.2785,
+          "evasion_rate": 0.0786,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "pgd",
+          "budget": 0.5,
+          "recall": 0.6431,
+          "f1": 0.7115,
+          "fnr": 0.3569,
+          "evasion_rate": 0.1788,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "pgd",
+          "budget": 1.0,
+          "recall": 0.5923,
+          "f1": 0.6743,
+          "fnr": 0.4077,
+          "evasion_rate": 0.2436,
+          "invalid_rate_without_mask": 1.0
+        },
+        {
+          "method": "constrained_pgd",
+          "budget": 0.1,
+          "recall": 0.74,
+          "f1": 0.7771,
+          "fnr": 0.26,
+          "evasion_rate": 0.055,
+          "invalid_rate_without_mask": 0.0
+        },
+        {
+          "method": "constrained_pgd",
+          "budget": 0.25,
+          "recall": 0.6677,
+          "f1": 0.7288,
+          "fnr": 0.3323,
+          "evasion_rate": 0.1473,
+          "invalid_rate_without_mask": 0.0
+        },
+        {
+          "method": "constrained_pgd",
+          "budget": 0.5,
+          "recall": 0.5508,
+          "f1": 0.6422,
+          "fnr": 0.4492,
+          "evasion_rate": 0.2967,
+          "invalid_rate_without_mask": 0.0
+        },
+        {
+          "method": "constrained_pgd",
+          "budget": 1.0,
+          "recall": 0.4308,
+          "f1": 0.54,
+          "fnr": 0.5692,
+          "evasion_rate": 0.4499,
+          "invalid_rate_without_mask": 0.0
+        }
+      ],
+      "round1_attack": {
+        "tp": 358,
+        "tn": 1043,
+        "fp": 107,
+        "fn": 292,
+        "accuracy": 0.7783,
+        "recall": 0.5508,
+        "false_negative_rate": 0.4492,
+        "precision": 0.7699,
+        "f1": 0.6422
+      },
+      "transfer": {
+        "logistic_regression": {
+          "clean": {
+            "tp": 454,
+            "tn": 914,
+            "fp": 236,
+            "fn": 196,
+            "accuracy": 0.76,
+            "recall": 0.6985,
+            "false_negative_rate": 0.3015,
+            "precision": 0.658,
+            "f1": 0.6776
+          },
+          "adv_from_mlp": {
+            "tp": 426,
+            "tn": 914,
+            "fp": 236,
+            "fn": 224,
+            "accuracy": 0.7444,
+            "recall": 0.6554,
+            "false_negative_rate": 0.3446,
+            "precision": 0.6435,
+            "f1": 0.6494
+          }
+        },
+        "random_forest": {
+          "clean": {
+            "tp": 495,
+            "tn": 1099,
+            "fp": 51,
+            "fn": 155,
+            "accuracy": 0.8856,
+            "recall": 0.7615,
+            "false_negative_rate": 0.2385,
+            "precision": 0.9066,
+            "f1": 0.8278
+          },
+          "adv_from_mlp": {
+            "tp": 457,
+            "tn": 1099,
+            "fp": 51,
+            "fn": 193,
+            "accuracy": 0.8644,
+            "recall": 0.7031,
+            "false_negative_rate": 0.2969,
+            "precision": 0.8996,
+            "f1": 0.7893
+          }
+        }
+      },
+      "round2_defense_clean": {
+        "tp": 489,
+        "tn": 1047,
+        "fp": 103,
+        "fn": 161,
+        "accuracy": 0.8533,
+        "recall": 0.7523,
+        "false_negative_rate": 0.2477,
+        "precision": 0.826,
+        "f1": 0.7874
+      },
+      "round2_defense_on_old_adv": {
+        "tp": 585,
+        "tn": 1047,
+        "fp": 103,
+        "fn": 65,
+        "accuracy": 0.9067,
+        "recall": 0.9,
+        "false_negative_rate": 0.1,
+        "precision": 0.8503,
+        "f1": 0.8744
+      },
+      "round3_adaptive_attack": {
+        "tp": 459,
+        "tn": 1047,
+        "fp": 103,
+        "fn": 191,
+        "accuracy": 0.8367,
+        "recall": 0.7062,
+        "false_negative_rate": 0.2938,
+        "precision": 0.8167,
+        "f1": 0.7574
+      },
+      "round3_evasion_rate": 0.0613,
+      "sttl_shortcut": {
+        "normal_ttl_used": 31.0,
+        "pytorch_mlp": 0.0892,
+        "logistic_regression": 0.1308,
+        "random_forest": 0.0,
+        "pytorch_mlp_clean": 0.7831,
+        "logistic_regression_clean": 0.6985,
+        "random_forest_clean": 0.7615
+      }
+    }
+  ],
+  "a4_runs": [
+    {
+      "seed": 0,
+      "tuned_threshold": 0.23,
+      "rule_fixed_025": {
+        "tp": 98,
+        "tn": 116,
+        "fp": 4,
+        "fn": 22,
+        "accuracy": 0.8917,
+        "recall": 0.8167,
+        "false_negative_rate": 0.1833,
+        "precision": 0.9608,
+        "f1": 0.8829
+      },
+      "rule_tuned": {
+        "tp": 100,
+        "tn": 113,
+        "fp": 7,
+        "fn": 20,
+        "accuracy": 0.8875,
+        "recall": 0.8333,
+        "false_negative_rate": 0.1667,
+        "precision": 0.9346,
+        "f1": 0.8811
+      },
+      "ai": {
+        "tp": 108,
+        "tn": 113,
+        "fp": 7,
+        "fn": 12,
+        "accuracy": 0.9208,
+        "recall": 0.9,
+        "false_negative_rate": 0.1,
+        "precision": 0.9391,
+        "f1": 0.9191
+      }
+    },
+    {
+      "seed": 1,
+      "tuned_threshold": 0.26,
+      "rule_fixed_025": {
+        "tp": 107,
+        "tn": 118,
+        "fp": 2,
+        "fn": 13,
+        "accuracy": 0.9375,
+        "recall": 0.8917,
+        "false_negative_rate": 0.1083,
+        "precision": 0.9817,
+        "f1": 0.9345
+      },
+      "rule_tuned": {
+        "tp": 105,
+        "tn": 118,
+        "fp": 2,
+        "fn": 15,
+        "accuracy": 0.9292,
+        "recall": 0.875,
+        "false_negative_rate": 0.125,
+        "precision": 0.9813,
+        "f1": 0.9251
+      },
+      "ai": {
+        "tp": 116,
+        "tn": 112,
+        "fp": 8,
+        "fn": 4,
+        "accuracy": 0.95,
+        "recall": 0.9667,
+        "false_negative_rate": 0.0333,
+        "precision": 0.9355,
+        "f1": 0.9508
+      }
+    },
+    {
+      "seed": 2,
+      "tuned_threshold": 0.21,
+      "rule_fixed_025": {
+        "tp": 103,
+        "tn": 119,
+        "fp": 1,
+        "fn": 17,
+        "accuracy": 0.925,
+        "recall": 0.8583,
+        "false_negative_rate": 0.1417,
+        "precision": 0.9904,
+        "f1": 0.9196
+      },
+      "rule_tuned": {
+        "tp": 111,
+        "tn": 113,
+        "fp": 7,
+        "fn": 9,
+        "accuracy": 0.9333,
+        "recall": 0.925,
+        "false_negative_rate": 0.075,
+        "precision": 0.9407,
+        "f1": 0.9328
+      },
+      "ai": {
+        "tp": 110,
+        "tn": 115,
+        "fp": 5,
+        "fn": 10,
+        "accuracy": 0.9375,
+        "recall": 0.9167,
+        "false_negative_rate": 0.0833,
+        "precision": 0.9565,
+        "f1": 0.9362
+      }
+    },
+    {
+      "seed": 3,
+      "tuned_threshold": 0.23,
+      "rule_fixed_025": {
+        "tp": 111,
+        "tn": 117,
+        "fp": 3,
+        "fn": 9,
+        "accuracy": 0.95,
+        "recall": 0.925,
+        "false_negative_rate": 0.075,
+        "precision": 0.9737,
+        "f1": 0.9487
+      },
+      "rule_tuned": {
+        "tp": 111,
+        "tn": 113,
+        "fp": 7,
+        "fn": 9,
+        "accuracy": 0.9333,
+        "recall": 0.925,
+        "false_negative_rate": 0.075,
+        "precision": 0.9407,
+        "f1": 0.9328
+      },
+      "ai": {
+        "tp": 111,
+        "tn": 118,
+        "fp": 2,
+        "fn": 9,
+        "accuracy": 0.9542,
+        "recall": 0.925,
+        "false_negative_rate": 0.075,
+        "precision": 0.9823,
+        "f1": 0.9528
+      }
+    },
+    {
+      "seed": 4,
+      "tuned_threshold": 0.23,
+      "rule_fixed_025": {
+        "tp": 105,
+        "tn": 118,
+        "fp": 2,
+        "fn": 15,
+        "accuracy": 0.9292,
+        "recall": 0.875,
+        "false_negative_rate": 0.125,
+        "precision": 0.9813,
+        "f1": 0.9251
+      },
+      "rule_tuned": {
+        "tp": 106,
+        "tn": 117,
+        "fp": 3,
+        "fn": 14,
+        "accuracy": 0.9292,
+        "recall": 0.8833,
+        "false_negative_rate": 0.1167,
+        "precision": 0.9725,
+        "f1": 0.9258
+      },
+      "ai": {
+        "tp": 108,
+        "tn": 112,
+        "fp": 8,
+        "fn": 12,
+        "accuracy": 0.9167,
+        "recall": 0.9,
+        "false_negative_rate": 0.1,
+        "precision": 0.931,
+        "f1": 0.9153
+      }
+    }
+  ]
+}

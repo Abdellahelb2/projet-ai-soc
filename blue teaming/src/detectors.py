@@ -1,9 +1,11 @@
 """Module C (C1-C4): Supervised, Unsupervised, and Neural Network SOC detectors."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import numpy as np
-import torch
 from sklearn.cluster import KMeans
 from sklearn.ensemble import IsolationForest, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
@@ -15,10 +17,15 @@ from sklearn.metrics import (
     recall_score,
     roc_auc_score,
 )
-from torch import nn
+
+if TYPE_CHECKING:
+    from torch import nn
 
 
 def build_soc_mlp(input_dim: int, random_state: int = 42) -> nn.Sequential:
+    import torch
+    from torch import nn
+
     torch.manual_seed(random_state)
     return nn.Sequential(
         nn.Linear(input_dim, 128),
@@ -41,6 +48,9 @@ def train_soc_mlp(
     random_state: int = 42,
 ) -> tuple[nn.Sequential, dict]:
     """Train main PyTorch MLP detector with validation-loss monitoring."""
+    import torch
+    from torch import nn
+
     model = build_soc_mlp(X_train.shape[1], random_state=random_state)
     optimizer = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=1e-4)
     loss_fn = nn.CrossEntropyLoss()
@@ -121,6 +131,8 @@ class BlueDetectionSuite:
     feature_names: tuple[str, ...] = ()
 
     def predict_mlp_proba(self, X: np.ndarray) -> np.ndarray:
+        import torch
+
         self.mlp_model.eval()
         with torch.no_grad():
             logits = self.mlp_model(torch.tensor(X, dtype=torch.float32))

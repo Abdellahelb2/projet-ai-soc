@@ -38,7 +38,7 @@ function setupThemePicker() {
 
   let savedTheme;
   try { savedTheme = localStorage.getItem(key); } catch { /* Use the default when storage is unavailable. */ }
-  applyTheme(savedTheme === 'night' ? 'night' : 'light');
+  applyTheme(savedTheme === 'light' ? 'light' : 'night');
   document.querySelector('#refresh').before(picker);
 }
 

@@ -240,3 +240,47 @@ tbody tr:last-child td { border-bottom: 0; }
   .stat:nth-child(3) { border-left: 0; }
   .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
 }
+
+/* Shared SOC workspace */
+:root {
+  --teal:#005fa8; --primary:#0067b8; --primary-hover:#005394; --mint:#deefff;
+  --accent-border:#92c9f4; --accent-strong:#004d87; --selected:#e4f3ff;
+  --focus:#268bea; --nav:#17212e; --mode:#07588a; --canvas:#f3f4f6;
+}
+:root[data-theme=night] {
+  --nav:#141b25; --canvas:#10151d; --paper:#1c2430; --line:#344150;
+  --ink:#f1f5fb; --muted:#b2bfce; --teal:#65bcff; --mint:#153e62;
+  --control-border:#516277; --hover:#263548; --table-head:#222e3e;
+  --search-background:#141d29; --selected:#193b57; --primary:#086ab9;
+  --primary-hover:#087bd6; --accent-border:#316892; --accent-strong:#91ccff;
+  --focus:#58baff; --mode:#90d5ff; --attention:#ff967f;
+  --p2-text:#ff947f; --p2-bg:#442c32; --p2-border:#824342;
+}
+.rail {padding:0 0 16px;border-right:1px solid #303948}
+.brand,.topbar {min-height:50px;background:#095ca5;color:white}
+.brand {padding:6px 14px;gap:8px}
+.brand small,.topbar .path,.topbar .mode {color:white}
+.brand-symbol {background:linear-gradient(110deg,#b7e9ff 50%,#51baff 50%);clip-path:polygon(50% 0,96% 16%,90% 65%,75% 84%,50% 100%,25% 84%,10% 65%,4% 16%);font-size:0;width:26px;height:29px}
+.brand-symbol:after {content:'';width:11px;height:6px;transform:rotate(-45deg);border:solid #074983;border-width:0 0 3px 3px;margin-top:-9px}
+.nav {gap:1px;padding:14px 0}
+.nav a {border-radius:0;padding:9px 15px}
+.nav a[aria-current=page] {background:#263b51;box-shadow:inset 3px 0 #56b8ff}
+.nav-icon {color:#79c5ff}
+.rail-footer {padding:16px}
+.topbar {padding:7px 22px;border:none}
+.topbar .mode:before {background:#71efc0}
+.theme-picker {background:var(--paper)}
+main {padding:21px 22px 42px}
+h1 {font-size:25px;font-weight:600;letter-spacing:-.02em}
+h2 {font-size:16px;font-weight:600}
+.panel,.stats,.button,.search,.filter {border-radius:3px}
+.panel,.stat {box-shadow:0 2px 5px #0002}
+.stats {background:none;border:0;gap:12px;margin-bottom:14px}
+.stats .stat {border:1px solid var(--line);background:var(--paper);border-radius:3px;position:relative}
+.stat dd {font-size:30px;font-weight:500;letter-spacing:0}
+.stat dt,th {font-size:13px}
+.stat small {font-size:12px}
+table {font-size:13px}
+tbody tr:hover {background:var(--hover)}
+@media(max-width:1000px){.brand{padding-inline:8px}.nav a{padding-inline:9px}}
+@media(max-width:680px){.rail{padding:0}.nav{padding:4px}.topbar{padding:7px 12px;background:var(--nav)}main{padding:14px 12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}

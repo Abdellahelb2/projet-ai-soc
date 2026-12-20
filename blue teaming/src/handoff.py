@@ -11,7 +11,10 @@ from time import perf_counter
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import IsolationForest, RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+
+from .handoff_report import write_summary
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
@@ -213,6 +216,19 @@ def run_handoff(csv_path: Path, output: Path, directory: Path = HANDOFF) -> Path
         model.save(output / f"{name}.keras")
     joblib.dump(scaler, output / "scaler.joblib")
 
+    test = scaler.transform(split["test"]).astype(np.float32)
+    logistic = LogisticRegression(max_iter=2000, random_state=42).fit(train, split["y_train"])
+    scores = logistic.predict_proba(test)[:, 1]
+    test_metrics["logistic_regression"] = evaluate_predictions(
+        split["y_test"], (scores >= DETECTION_THRESHOLD).astype(int), scores,
+    )
+    # Novelty detection uses only normal training flows and never triggers containment.
+    normal = train[split["y_train"].to_numpy() == 0]
+    isolation = IsolationForest(random_state=42).fit(normal)
+    test_metrics["isolation_forest_triage"] = evaluate_predictions(
+        split["y_test"], isolation.predict(test) == -1, -isolation.decision_function(test),
+    )
+
     forest_metrics = {}
     ablated = [name for name in NUMERIC_FEATURES if name not in TTL_FEATURES]
     for name, features in (("all_features", list(NUMERIC_FEATURES)), ("without_ttl", ablated)):
@@ -223,7 +239,7 @@ def run_handoff(csv_path: Path, output: Path, directory: Path = HANDOFF) -> Path
             split["y_test"], (probability >= DETECTION_THRESHOLD).astype(int), probability,
         )
 
-    q_table, _ = train_rl_triage_agent(episodes=3000, eval_episodes=600, random_state=42)
+    q_table, rl_summary = train_rl_triage_agent(episodes=3000, eval_episodes=600, random_state=42)
     audit = output / "soar_audit.jsonl"
     audit.touch()
     defended_detector = HandoffDetector.load(output)
@@ -239,10 +255,12 @@ def run_handoff(csv_path: Path, output: Path, directory: Path = HANDOFF) -> Path
         "e5_excluded_features": TTL_FEATURES,
         "detection_threshold": DETECTION_THRESHOLD,
         "test_metrics": test_metrics,
+        "triage": rl_summary,
         "random_forest_ablation": forest_metrics,
         "scenarios": replay,
         "summary_csv_replay": _replay_summary_csv(directory / "red_team_trace.csv", q_table, audit),
     }
     report_path = output / "blue_handoff_report.json"
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    write_summary(output, report)
     return report_path

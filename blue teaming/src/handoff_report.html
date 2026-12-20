@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" data-theme="night"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security overview | Blue Team SOC</title>
+<style>
+$css
+html{scroll-padding-top:18px}
+.nav svg,.stat svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.nav svg{color:#81caff}
+.stat svg{position:absolute;right:15px;top:15px;color:var(--accent);width:21px;height:21px}
+.stat dd{color:var(--accent)}
+.rail-footer a{display:block;padding:6px 0;text-decoration:none;color:#8dcdff}
+.rail-footer a:hover{text-decoration:underline}
+.topbar button{background:transparent;color:white;border-color:#ffffff80}
+.topbar button:hover{background:#ffffff25}
+.charts{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr);gap:14px}
+section.panel,.charts{margin-bottom:14px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px}
+.panel-head small,.note{color:var(--muted);font-size:12px}
+.note{padding:9px 16px}
+#plot{padding:8px 15px 0;position:relative}
+#plot svg{display:block;width:100%;height:184px;overflow:visible}
+#plot text{fill:var(--muted);font:11px Segoe UI,sans-serif}
+#tip{position:absolute;background:var(--nav);color:white;border:1px solid #649aca;padding:6px 9px;pointer-events:none;top:6px;font-size:12px}
+.ringbox{display:flex;align-items:center;justify-content:space-evenly;gap:14px;padding:20px 14px;min-height:210px}
+#ring{width:clamp(114px,11vw,156px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
+#ring div{width:74%;height:74%;border-radius:50%;background:var(--paper);display:grid;place-content:center;text-align:center;color:var(--muted);font-size:12px}
+#ring b{font-size:26px;color:var(--ink);font-weight:500}
+#legend{min-width:112px}
+#legend button{display:flex;align-items:center;gap:7px;width:100%;padding:7px 4px;background:none;color:var(--ink);border:0;font-size:13px}
+#legend button:hover{background:var(--hover)}
+#legend b{margin-left:auto}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--dot)}
+th,td{white-space:nowrap;padding:10px 16px}
+select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--control-border);padding:5px}
+#queue td:first-child{color:var(--teal);font-family:var(--mono);font-size:12px}
+#queue tr{cursor:pointer}
+#queue tr[aria-expanded=true]{background:var(--selected)}
+#queue .details{white-space:normal;color:var(--ink);font:13px/1.7 Segoe UI,sans-serif;cursor:default}
+#queue .details b{color:var(--teal)}
+#queue td:last-child{color:var(--muted)}
+#count{font-weight:400;color:var(--muted);font-size:13px}
+.good{color:#44d2af}
+:root[data-theme=light] .good{color:#08705b}
+@media(max-width:1010px){.charts{grid-template-columns:100%}.ringbox{min-height:0;justify-content:center;gap:40px}.stat svg{display:none}}
+@media(max-width:680px){.rail-footer{display:flex;gap:12px;margin:0;padding:0 12px;font-size:11px}.rail-footer strong,.mode,.nav svg{display:none}.nav a{font-size:12px}.path{font-size:12px}.search{width:150px}.ringbox{gap:20px}}
+
+#stream-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+#feedback{color:var(--teal);font-size:13px}
+#queue td:last-child{white-space:nowrap}
+#queue button{min-height:28px;padding:3px 8px;margin-right:5px}
+#queue .reject{color:var(--p2-text)}
+#queue .approve{color:var(--teal);background:var(--mint)}
+#queue button:hover{border-color:var(--teal)}
+#queue button:disabled{opacity:.5}
+#stream-tools .running{background:#a6343c;border-color:#a6343c}
+#alerts .queue-scroll table{min-width:760px}
+</style></head>
+<body><div class="layout">
+<aside class="rail"><div class="brand"><span class="brand-symbol"></span><div><strong>Blue Team</strong><small>Security operations</small></div></div>
+<nav class="nav" aria-label="Workspace">
+<a href="#overview" aria-current="page">Overview</a>
+<a href="#alerts">Alert queue</a>
+<a href="#scenarios">Scenarios</a>
+<a href="#models">Detection models</a>
+</nav>
+<div class="rail-footer"><strong>Run exports</strong><a download href="blue_handoff_report.json">↓ Full report</a><a download href="soar_audit.jsonl">↓ Audit log</a></div></aside>
+<div class="workspace" id="overview"><header class="topbar"><span class="path">SOC workspace &nbsp; / &nbsp; UNSW-NB15</span><div class="top-actions"><span class="mode">Offline replay</span><button class="button" id="theme">Light mode</button></div></header>
+<main><div class="page-head"><div><h1>Security overview</h1><p class="subtitle" id="date"></p></div><button class="button primary" id="pending">Review pending alerts →</button></div>
+<div id="stream-tools" hidden>
+<button class="button primary" id="play">▶ Start stream</button>
+<button class="button" id="batch">+ 10 flows</button>
+<span id="progress"></span><span id="feedback" role="status"></span></div>
+<dl class="stats"></dl>
+<div class="charts">
+<article class="panel"><div class="panel-head"><h2>Network attack probability</h2><small id="chart-label">E5 detector · Flow sequence</small></div>
+<div id="plot"><svg role="img" aria-label="Attack probability by network flow"></svg><div id="tip" hidden></div></div>
+<div class="note"><span style="color:#50bfff">━━</span> Probability &nbsp; &nbsp; <span style="color:#ffaf56">┄┄</span> Detection threshold</div></article>
+<article class="panel"><div class="panel-head"><h2>Alerts by severity</h2><small>All alerts</small></div><div class="ringbox"><div id="ring"></div><div id="legend"></div></div></article>
+</div>
+<section id="alerts" class="panel"><div class="panel-head"><h2>Alert queue &nbsp;<span id="count"></span></h2>
+<div class="actions"><input id="search" class="search" type="search" placeholder="Search alerts" aria-label="Search alerts"><select id="severity" aria-label="Severity"><option value="">All severities</option></select>
+<select id="status" aria-label="Status"><option value="">All statuses</option><option>Needs review</option><option>Auto-triaged</option></select></div></div>
+<div class="table-wrap queue-scroll"><table><thead><tr><th>Event ID</th><th>Severity</th><th>Event type</th><th>Risk</th><th>Triage</th><th>Status</th><th id="decision-head" hidden>Decision</th></tr></thead><tbody id="queue"></tbody></table></div>
+<div class="note" id="instructions">Select an event for the playbook and simulated response. This snapshot is read-only.</div></section>
+<section id="scenarios" class="panel"><div class="panel-head"><h2>Scenario replay</h2></div><div class="table-wrap"><table><thead><tr><th>Scenario</th><th>Events</th><th>Detection</th><th>Delay (ms)</th><th>Playbook</th></tr></thead><tbody></tbody></table></div><div class="note">Login and HTTP delays use log timestamps. Network delay measures local processing to the first true positive.</div></section>
+<section id="models" class="panel"><div class="panel-head"><h2>Detection models</h2><small id="split"></small></div><div class="table-wrap"><table><thead><tr><th>Model</th><th>Precision</th><th>Recall</th><th>F1</th><th>Missed</th><th>False alarms</th></tr></thead><tbody></tbody></table></div><div class="note">Isolation Forest supports triage only. The E5 detector drives the network replay.</div></section>
+</main></div></div>
+<script id="payload" type="application/json">$data</script>
+<script>$script</script></body></html>

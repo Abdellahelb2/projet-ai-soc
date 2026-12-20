@@ -72,3 +72,11 @@ py -m src.cli red-replay
 The command uses the `RT-A1-ANOMALOUS-TRACE` proof in `output/scenarios/` at the repository root and the original UNSW-NB15 CSV. Restore the existing Red Team scenario export or generate it with the Red Team demo described in the root README. The replay checks the source SHA-256 and the order of the exported events, recovers the complete source rows, and holds their feature vectors out of all Blue splits before fitting preprocessing or training. The labels are used to evaluate detections.
 
 Each run writes `red_trace_report.json` and `soar_audit.jsonl` under `output/red_replay/`. The report includes the confusion matrix and the outcome and source row ID of every event. Only flows at or above the ensemble's 0.50 threshold generate replay entries in the simulated SOAR journal. The full `demo` command also includes this replay in the SOC report and dashboard.
+
+## Live SOC workspace
+
+From the Blue Team directory, with the handoff dependencies installed and a completed handoff run, start the local simulation with `python -m src.live_soc --port 8793`. Open http://127.0.0.1:8793/ in one tab. Use `--run output/handoff/<run-id>` to select an older trusted run.
+
+**Start stream** scores five held-out UNSW-NB15 flows per cycle. **Pause stream** stops scheduling batches. **+ 10 flows** processes one batch. Streaming stops when the tab closes or all 1,800 test rows have been scored. Reloading resumes at the saved position with streaming paused.
+
+**Approve** records simulated containment. **Reject** marks a false positive. Decisions are final for that run and do not affect network traffic. The server appends flows and decisions to `live_audit.jsonl` alongside the original report. The audit download includes both journals. The scenario and model tables describe the original run.

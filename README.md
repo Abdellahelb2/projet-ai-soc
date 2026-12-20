@@ -28,7 +28,7 @@ This repository implements a complete, reproducible **Red Team** laboratory for 
 
 From a fresh clone, download `UNSW_NB15_testing-set.csv` from the [official UNSW-NB15 dataset page](https://research.unsw.edu.au/projects/unsw-nb15-dataset) and place it in `data/`. Run the commands below from the repository root. The [Blue Team README](blue%20teaming/README.md) covers the SOC dashboard and trace replay.
 
-For the supplied R1 handoff, see [Blue Team R1–R3](blue%20teaming/README.md#remise-red--blue-r1r3). The three evidence sheets, their replay files, and the original Red results are under `data/red_handoff/`.
+For the supplied R1 handoff, see [Blue Team R1–R3](blue%20teaming/README.md#remise-red--blue-r1r3). For the five-round evaluation, see the [R3 defensive evaluation summary](docs/bilan-defensif-r3.md). The three evidence sheets, their replay files, and the original Red results are under `data/red_handoff/`.
 
 ```powershell
 py -m pip install -r requirements.txt

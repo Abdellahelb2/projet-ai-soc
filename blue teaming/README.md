@@ -94,3 +94,9 @@ Ouvrir http://127.0.0.1:8794/. Le serveur sélectionne la dernière exécution c
 La v2 utilise le jeu complet, dédoublonne sur les 22 variables brutes et réserve les traces fournies avant la séparation stratifiée (30 % de test, puis 15 % du reste pour la validation, graine 42). Les huit protocoles principaux, les catégories de service et d’état et la normalisation sont appris uniquement sur l’entraînement. Les classifieurs supervisés pondèrent les classes. Chacun maximise le rappel de validation avec au plus 5 % de faux positifs. Le taux sur le test peut dépasser ce budget. Le modèle E5 ignore les deux variables TTL. Son seuil est appliqué au rejeu et au flux simulé.
 
 Chaque exécution a son propre journal. Le champ `supplied_training` provient des agrégats de cinq essais du rapport fourni, conservés dans `data/red_handoff/training_v2.json` avec le SHA-256 du fichier source. Ces résultats sont distincts de la mesure locale TensorFlow. Les traces et scénarios communs aux deux versions sont réutilisés.
+
+### Vérification locale du détecteur E5
+
+L’exécution du 20 décembre 2026 sur le commit `de4abbe`, avec Python 3.12, TensorFlow 2.21.0 et le CSV UNSW-NB15 de référence vérifié par SHA-256, a évalué 15 937 flux de test. Le seuil de 0,63645 a donné 4,97 % de faux positifs sur la validation. Sur le test, le rappel était de 81,47 % et le taux de faux positifs de 6,04 % (614 faux positifs sur 10 168 flux bénins).
+
+Le rapport source `data/red_handoff/red_team_v2_report.json` a le SHA-256 indiqué par `source_sha256` dans `training_v2.json`. Les cinq graines et les 24 agrégats des six configurations correspondent exactement. La règle dans `.gitattributes` préserve les octets du rapport lors des opérations Git.

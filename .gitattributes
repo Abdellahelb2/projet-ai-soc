@@ -1,0 +1,2 @@
+# Preserve the original bytes for the SHA-256 recorded in training_v2.json.
+/data/red_handoff/red_team_v2_report.json -text whitespace=cr-at-eol

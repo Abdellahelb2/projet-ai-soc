@@ -75,7 +75,7 @@ select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid va
 <div class="charts">
 <article class="panel"><div class="panel-head"><h2>Network attack probability</h2><small id="chart-label">E5 detector · Flow sequence</small></div>
 <div id="plot"><svg role="img" aria-label="Attack probability by network flow"></svg><div id="tip" hidden></div></div>
-<div class="note"><span style="color:#50bfff">━━</span> Probability &nbsp; &nbsp; <span style="color:#ffaf56">┄┄</span> Detection threshold</div></article>
+<div class="note"><span style="color:#50bfff">━━</span> Probability &nbsp; &nbsp; <span style="color:#ffaf56">┄┄</span> Detection threshold <span id="threshold"></span></div></article>
 <article class="panel"><div class="panel-head"><h2>Alerts by severity</h2><small>All alerts</small></div><div class="ringbox"><div id="ring"></div><div id="legend"></div></div></article>
 </div>
 <section id="alerts" class="panel"><div class="panel-head"><h2>Alert queue &nbsp;<span id="count"></span></h2>
@@ -84,7 +84,11 @@ select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid va
 <div class="table-wrap queue-scroll"><table><thead><tr><th>Event ID</th><th>Severity</th><th>Event type</th><th>Risk</th><th>Triage</th><th>Status</th><th id="decision-head" hidden>Decision</th></tr></thead><tbody id="queue"></tbody></table></div>
 <div class="note" id="instructions">Select an event for the playbook and simulated response. This snapshot is read-only.</div></section>
 <section id="scenarios" class="panel"><div class="panel-head"><h2>Scenario replay</h2></div><div class="table-wrap"><table><thead><tr><th>Scenario</th><th>Events</th><th>Detection</th><th>Delay (ms)</th><th>Playbook</th></tr></thead><tbody></tbody></table></div><div class="note">Login and HTTP delays use log timestamps. Network delay measures local processing to the first true positive.</div></section>
-<section id="models" class="panel"><div class="panel-head"><h2>Detection models</h2><small id="split"></small></div><div class="table-wrap"><table><thead><tr><th>Model</th><th>Precision</th><th>Recall</th><th>F1</th><th>Missed</th><th>False alarms</th></tr></thead><tbody></tbody></table></div><div class="note">Isolation Forest supports triage only. The E5 detector drives the network replay.</div></section>
+<section id="models" class="panel"><div class="panel-head"><h2>Detection models</h2><small id="split"></small></div><div class="table-wrap"><table><thead><tr><th>Model</th><th>Precision</th><th>Recall</th><th>F1</th><th>Missed</th><th>False alarms</th><th>Test FPR</th><th>Threshold</th><th>Validation FPR</th></tr></thead><tbody></tbody></table></div><div class="note">Isolation Forest supports triage only. The E5 detector drives the network replay.</div></section>
+<section id="reference" class="panel" hidden>
+<div class="panel-head"><h2>Supplied benchmark · v1 vs v2</h2><small id="seeds"></small></div>
+<div class="table-wrap"><table><thead><tr><th>Version</th><th>Model</th><th>Precision</th><th>Recall</th><th>F1</th><th>Test FPR</th></tr></thead><tbody></tbody></table></div>
+<div class="note">Mean ± standard deviation from the supplied Red Team report. The local Blue Team run uses a separate split with replay flows excluded.</div></section>
 </main></div></div>
 <script id="payload" type="application/json">$data</script>
 <script>$script</script></body></html>

@@ -50,11 +50,12 @@ class HandoffDetector:
         return (self.predict_proba(X) >= DETECTION_THRESHOLD).astype(int)
 
 
-def train_handoff_mlp(X_train, y_train, X_val, y_val, *, defended: bool = False):
+def train_handoff_mlp(X_train, y_train, X_val, y_val, *, defended: bool = False,
+                      features=NUMERIC_FEATURES, class_weight=None):
     keras.utils.set_random_seed(42)
-    layers = [keras.Input(shape=(len(NUMERIC_FEATURES),))]
+    layers = [keras.Input(shape=(len(features),))]
     if defended:
-        mask = [0.0 if feature in TTL_FEATURES else 1.0 for feature in NUMERIC_FEATURES]
+        mask = [0.0 if feature in TTL_FEATURES else 1.0 for feature in features]
         layers.append(keras.layers.Rescaling(scale=mask, name="exclude_ttl_features"))
     layers.extend([
         keras.layers.Dense(128, activation="relu"),
@@ -67,6 +68,7 @@ def train_handoff_mlp(X_train, y_train, X_val, y_val, *, defended: bool = False)
     model.compile(optimizer=keras.optimizers.Adam(0.001), loss="binary_crossentropy")
     model.fit(
         X_train, y_train, validation_data=(X_val, y_val), epochs=40, batch_size=128,
+        class_weight=class_weight,
         callbacks=[keras.callbacks.EarlyStopping(patience=6, restore_best_weights=True)],
         verbose=0,
     )

@@ -1,0 +1,120 @@
+{
+  "source_sha256": "ad1db4292fa4295a0a35ffa538a9a21b4f060414381de643fd92a64baa45df23",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "metrics": {
+    "v1_pytorch_mlp": {
+      "recall": {
+        "mean": 0.7868,
+        "std": 0.0104
+      },
+      "precision": {
+        "mean": 0.8496,
+        "std": 0.0134
+      },
+      "f1": {
+        "mean": 0.8169,
+        "std": 0.0102
+      },
+      "fpr": {
+        "mean": 0.0788,
+        "std": 0.0079
+      }
+    },
+    "v1_logistic_regression": {
+      "recall": {
+        "mean": 0.7169,
+        "std": 0.0242
+      },
+      "precision": {
+        "mean": 0.6792,
+        "std": 0.0187
+      },
+      "f1": {
+        "mean": 0.6974,
+        "std": 0.0196
+      },
+      "fpr": {
+        "mean": 0.1915,
+        "std": 0.0127
+      }
+    },
+    "v1_random_forest": {
+      "recall": {
+        "mean": 0.7901,
+        "std": 0.0185
+      },
+      "precision": {
+        "mean": 0.9065,
+        "std": 0.0078
+      },
+      "f1": {
+        "mean": 0.8442,
+        "std": 0.0121
+      },
+      "fpr": {
+        "mean": 0.0461,
+        "std": 0.0041
+      }
+    },
+    "v2_pytorch_mlp": {
+      "recall": {
+        "mean": 0.8184,
+        "std": 0.0041
+      },
+      "precision": {
+        "mean": 0.8977,
+        "std": 0.0027
+      },
+      "f1": {
+        "mean": 0.8562,
+        "std": 0.0027
+      },
+      "fpr": {
+        "mean": 0.0529,
+        "std": 0.0016
+      }
+    },
+    "v2_logistic_regression": {
+      "recall": {
+        "mean": 0.6434,
+        "std": 0.0093
+      },
+      "precision": {
+        "mean": 0.8814,
+        "std": 0.0053
+      },
+      "f1": {
+        "mean": 0.7438,
+        "std": 0.0056
+      },
+      "fpr": {
+        "mean": 0.0491,
+        "std": 0.0029
+      }
+    },
+    "v2_random_forest": {
+      "recall": {
+        "mean": 0.8841,
+        "std": 0.004
+      },
+      "precision": {
+        "mean": 0.9093,
+        "std": 0.005
+      },
+      "f1": {
+        "mean": 0.8965,
+        "std": 0.0026
+      },
+      "fpr": {
+        "mean": 0.0501,
+        "std": 0.0031
+      }
+    }
+  }
+}

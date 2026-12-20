@@ -161,7 +161,22 @@ const split=report.split;
 $('#split').textContent=split.train_count+' training · '+split.validation_count+' validation · '+split.test_count+' test flows';
 const names={blue_mlp:'Blue MLP',e5_detector:'E5 detector',logistic_regression:'Logistic regression',isolation_forest_triage:'Isolation Forest',all_features:'Random Forest · all features',without_ttl:'Random Forest · without TTL'};
 for(const [key,m] of Object.entries({...report.test_metrics,...report.random_forest_ablation})){
-  row('#models tbody',[names[key]||clean(key),pct(m.precision),pct(m.recall),pct(m.f1),m.fn,m.fp]);
+  const point=report.operating_points?.[key];
+  const cutoff=point?point.threshold.toFixed(4):key==='isolation_forest_triage'?'Auto':'0.50';
+  row('#models tbody',[names[key]||clean(key),pct(m.precision),pct(m.recall),pct(m.f1),m.fn,m.fp,
+    pct(m.false_positive_rate),cutoff,point?pct(point.validation_fpr):'—']);
+}
+$('#threshold').textContent=pct(report.detection_threshold);
+if(report.version===2){
+  $('.path').textContent='SOC workspace / UNSW-NB15 v2';
+  $('#models .note').textContent='Supervised thresholds maximize validation recall at ≤ '+pct(report.validation_fpr_budget)+' false positives. Isolation Forest is triage only. E5 drives the stream.';
+  $('#reference').hidden=false;
+  $('#seeds').textContent=report.supplied_training.seeds.length+' runs per model';
+  for(const [id,metrics] of Object.entries(report.supplied_training.metrics)){
+    const key=id.slice(3);
+    const cells=['precision','recall','f1','fpr'].map(k=>pct(metrics[k].mean)+' ± '+pct(metrics[k].std));
+    row('#reference tbody',[id.slice(0,2),key==='pytorch_mlp'?'PyTorch MLP':key==='random_forest'?'Random Forest':names[key],...cells]);
+  }
 }
 
 let playing=false, timer, busy=false, current=live;

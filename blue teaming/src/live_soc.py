@@ -57,7 +57,7 @@ class Session:
             index = start + offset
             key = f"LIVE-{index + 1:06d}"
             probability = float(value)
-            if probability >= DETECTION_THRESHOLD:
+            if probability >= self.report.get("detection_threshold", DETECTION_THRESHOLD):
                 entry = self.classify(self.journal, key, probability, int(self.labels.iloc[index]))
             else:
                 entry = dict(event_id=key, event_type="below_threshold",
@@ -165,14 +165,20 @@ def main():
     if not directory:
         parser.error("Run python -m src.cli handoff first")
     report = json.loads((directory / "blue_handoff_report.json").read_text(encoding="utf-8"))
-    split = load_handoff_split(DEFAULT_UNSW_PATH, _read_proof(HANDOFF, RED_NETWORK_SCENARIO_ID))
+    scenario = _read_proof(HANDOFF, RED_NETWORK_SCENARIO_ID)
+    if report.get("version") == 2:
+        from .handoff_v2 import DetectorV2, load_split
+        split = load_split(DEFAULT_UNSW_PATH, scenario)
+        detector = DetectorV2.load(directory)
+    else:
+        split = load_handoff_split(DEFAULT_UNSW_PATH, scenario)
+        detector = HandoffDetector.load(directory)
     if report["split"] != split["profile"]:
         parser.error("The data split differs from the selected run.")
-    detector = HandoffDetector.load(directory)
     q, _ = train_rl_triage_agent(episodes=3000, eval_episodes=600, random_state=42)
 
     def classify(path, key, probability, label):
-        return _alert(path, q, key, "network_flow", probability, label)
+        return _alert(path, q, key, "network_flow", probability, label, report["detection_threshold"])
 
     # Serialize mutations so simultaneous decisions cannot both succeed.
     with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:

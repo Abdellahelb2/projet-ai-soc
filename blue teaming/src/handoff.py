@@ -87,7 +87,7 @@ def load_handoff_split(csv_path: Path, network_scenario: dict) -> dict:
     }
 
 
-def _alert(audit_path, q_table, event_id, event_type, probability, label=None):
+def _alert(audit_path, q_table, event_id, event_type, probability, label=None, threshold=DETECTION_THRESHOLD):
     return process_alert(
         event_id=event_id,
         event_type=event_type,
@@ -98,6 +98,7 @@ def _alert(audit_path, q_table, event_id, event_type, probability, label=None):
         ),
         true_label=label,
         category="Red handoff replay",
+        threshold=threshold,
         audit_path=audit_path,
     )
 
@@ -138,22 +139,23 @@ def _replay_logs(events, scenario_id, q_table, audit_path):
     }
 
 
-def _replay_network(trace, detector, q_table, audit_path):
+def _replay_network(trace, detector, q_table, audit_path, *, features_in=NUMERIC_FEATURES,
+                    threshold=DETECTION_THRESHOLD):
     start = perf_counter()
     results = []
     first_detection_ms = None
     playbooks = set()
-    features = trace.loc[:, list(NUMERIC_FEATURES)]
+    features = trace.loc[:, list(features_in)]
     for index, row in trace.iterrows():
         attack_probability = float(detector.predict_proba(features.iloc[[index]])[0])
-        detected = attack_probability >= DETECTION_THRESHOLD
+        detected = attack_probability >= threshold
         label = int(row["label"])
         event_id = f"RED-TRACE-{index + 1:04d}"
         playbook = None
         if detected:
             if label == 1 and first_detection_ms is None:
                 first_detection_ms = round((perf_counter() - start) * 1000, 3)
-            alert = _alert(audit_path, q_table, event_id, "network_flow", attack_probability, label)
+            alert = _alert(audit_path, q_table, event_id, "network_flow", attack_probability, label, threshold)
             playbook = alert["playbook"]
             playbooks.add(playbook)
         results.append({

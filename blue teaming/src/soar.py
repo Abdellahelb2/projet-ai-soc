@@ -133,6 +133,7 @@ def process_alert(
     audit_path: Path,
     predicted_family: str = "Normal",
     top_reasons: list[str] | None = None,
+    threshold: float = DETECTION_THRESHOLD,
 ) -> dict:
     """Run D1-D5 pipeline on one alert in simulation-only mode."""
     priority, risk_score, justification = compute_priority(
@@ -152,7 +153,8 @@ def process_alert(
         "category": category,
         "predicted_family": predicted_family,
         "top_reasons": top_reasons or [],
-        "prediction": int(attack_prob >= DETECTION_THRESHOLD),
+        "prediction": int(attack_prob >= threshold),
+        "threshold": threshold,
         "attack_probability": round(float(attack_prob), 4),
         "anomaly_score": round(float(anomaly_score), 4),
         "priority": priority,

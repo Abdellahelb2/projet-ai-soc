@@ -80,3 +80,17 @@ From the Blue Team directory, with the handoff dependencies installed and a comp
 **Start stream** scores five held-out UNSW-NB15 flows per cycle. **Pause stream** stops scheduling batches. **+ 10 flows** processes one batch. Streaming stops when the tab closes or all 1,800 test rows have been scored. Reloading resumes at the saved position with streaming paused.
 
 **Approve** records simulated containment. **Reject** marks a false positive. Decisions are final for that run and do not affect network traffic. The server appends flows and decisions to `live_audit.jsonl` alongside the original report. The audit download includes both journals. The scenario and model tables describe the original run.
+## Remise Blue Team v2
+
+Depuis le dossier Blue Team avec les dépendances installées et le CSV de référence dans le dossier data du dépôt, exécuter les deux commandes suivantes.
+
+```powershell
+python -m src.cli handoff-v2
+python -m src.live_soc --port 8794
+```
+
+Ouvrir http://127.0.0.1:8794/. Le serveur sélectionne la dernière exécution complète. Utiliser `--run output/handoff/<exécution>` pour revenir à une session précise. La commande `handoff` reste disponible pour la v1.
+
+La v2 utilise le jeu complet, dédoublonne sur les 22 variables brutes et réserve les traces fournies avant la séparation stratifiée (30 % de test, puis 15 % du reste pour la validation, graine 42). Les huit protocoles principaux, les catégories de service et d’état et la normalisation sont appris uniquement sur l’entraînement. Les classifieurs supervisés pondèrent les classes. Chacun maximise le rappel de validation avec au plus 5 % de faux positifs. Le taux sur le test peut dépasser ce budget. Le modèle E5 ignore les deux variables TTL. Son seuil est appliqué au rejeu et au flux simulé.
+
+Chaque exécution a son propre journal. Le champ `supplied_training` provient des agrégats de cinq essais du rapport fourni, conservés dans `data/red_handoff/training_v2.json` avec le SHA-256 du fichier source. Ces résultats sont distincts de la mesure locale TensorFlow. Les traces et scénarios communs aux deux versions sont réutilisés.

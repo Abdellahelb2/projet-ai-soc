@@ -95,13 +95,17 @@ def run_red_replay() -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Blue Team AI SOC Simulator & SOAR")
     parser.add_argument("command", choices=["demo", "red-replay", "handoff", "handoff-v2"], nargs="?", default="handoff")
-    parser.add_argument("--dataset", type=Path, help="Original UNSW-NB15 CSV for the handoff command")
+    parser.add_argument("--dataset", type=Path, help="UNSW-NB15 testing CSV for handoff or handoff-v2")
+    parser.add_argument("--train-dataset", type=Path, help="Official UNSW-NB15 training CSV for handoff-v2")
     args = parser.parse_args()
     if args.command == "handoff-v2":
-        from .data_prep import DEFAULT_UNSW_PATH
+        from .data_prep import DEFAULT_UNSW_PATH, DEFAULT_UNSW_TRAIN_PATH
         from .handoff_v2 import run_v2
-        print(run_v2(args.dataset or DEFAULT_UNSW_PATH, OUTPUT / "handoff"))
+        print(run_v2(args.dataset or DEFAULT_UNSW_PATH, OUTPUT / "handoff",
+                     train_path=args.train_dataset or DEFAULT_UNSW_TRAIN_PATH))
         return
+    if args.train_dataset is not None:
+        parser.error("--train-dataset is available only with handoff-v2")
     if args.command == "handoff":
         from .data_prep import DEFAULT_UNSW_PATH
         from .handoff import run_handoff

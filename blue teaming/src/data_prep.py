@@ -15,6 +15,7 @@ from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardSc
 BLUE_ROOT = Path(__file__).resolve().parent.parent
 WORKSPACE_ROOT = BLUE_ROOT.parent
 DEFAULT_UNSW_PATH = WORKSPACE_ROOT / "data" / "UNSW_NB15_testing-set.csv"
+DEFAULT_UNSW_TRAIN_PATH = WORKSPACE_ROOT / "data" / "UNSW_NB15_training-set.csv"
 RED_SCENARIOS_DIR = WORKSPACE_ROOT / "output" / "scenarios"
 RED_NETWORK_SCENARIO_ID = "RT-A1-ANOMALOUS-TRACE"
 

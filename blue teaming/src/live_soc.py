@@ -160,18 +160,28 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8792)
     parser.add_argument("--run", type=Path)
+    parser.add_argument("--dataset", type=Path, default=DEFAULT_UNSW_PATH, help="UNSW-NB15 testing CSV")
     args = parser.parse_args()
     directory = args.run or max((p.parent for p in (ROOT / "output/handoff").glob("*/blue_handoff_report.json")), default=None)
     if not directory:
-        parser.error("Run python -m src.cli handoff first")
+        parser.error("Run python -m src.cli handoff-v2 first")
     report = json.loads((directory / "blue_handoff_report.json").read_text(encoding="utf-8"))
-    scenario = _read_proof(HANDOFF, RED_NETWORK_SCENARIO_ID)
     if report.get("version") == 2:
-        from .handoff_v2 import DetectorV2, load_split
-        split = load_split(DEFAULT_UNSW_PATH, scenario)
+        from .handoff_v2 import DetectorV2, OFFICIAL_SPLIT, load_split, read_official_partition
+
         detector = DetectorV2.load(directory)
+        profile = report["split"]
+        if profile.get("protocol") == OFFICIAL_SPLIT:
+            test, source = read_official_partition(args.dataset)
+            if source["sha256"] != profile["test_source"]["sha256"] or len(test) != profile["test_count"]:
+                parser.error("The testing CSV differs from the selected run.")
+            split = {"test": test, "y_test": test.label.astype(int), "profile": profile}
+        else:
+            scenario = _read_proof(HANDOFF, RED_NETWORK_SCENARIO_ID)
+            split = load_split(args.dataset, scenario)
     else:
-        split = load_handoff_split(DEFAULT_UNSW_PATH, scenario)
+        scenario = _read_proof(HANDOFF, RED_NETWORK_SCENARIO_ID)
+        split = load_handoff_split(args.dataset, scenario)
         detector = HandoffDetector.load(directory)
     if report["split"] != split["profile"]:
         parser.error("The data split differs from the selected run.")

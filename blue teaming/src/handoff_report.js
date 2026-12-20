@@ -158,7 +158,8 @@ for(const s of report.scenarios){
   if(s.detected) tr.cells[2].className='good';
 }
 const split=report.split;
-$('#split').textContent=split.train_count+' training · '+split.validation_count+' validation · '+split.test_count+' test flows';
+const splitLabel=split.protocol==='unsw-nb15-official'?'Official split · ':'';
+$('#split').textContent=splitLabel+split.train_count+' training · '+split.validation_count+' validation · '+split.test_count+' test flows';
 const names={blue_mlp:'Blue MLP',e5_detector:'E5 detector',logistic_regression:'Logistic regression',isolation_forest_triage:'Isolation Forest',all_features:'Random Forest · all features',without_ttl:'Random Forest · without TTL'};
 for(const [key,m] of Object.entries({...report.test_metrics,...report.random_forest_ablation})){
   const point=report.operating_points?.[key];

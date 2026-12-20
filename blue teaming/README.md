@@ -2,7 +2,7 @@
 
 ## Remise Red → Blue R1–R3
 
-La commande principale Blue Team entraîne le MLP TensorFlow et produit la remise R3 à partir des preuves archivées dans `../data/red_handoff/`. Depuis ce dossier, après avoir installé les dépendances et placé le CSV UNSW-NB15 dans `../data/` :
+La commande historique `handoff` reproduit la remise R3 v1 à partir des preuves archivées dans `../data/red_handoff/`. Pour les nouvelles mesures, utiliser la [remise Blue Team v2](#remise-blue-team-v2). Pour reproduire la v1, installer les dépendances et placer le CSV UNSW-NB15 de test dans `../data/`, puis lancer la commande depuis ce dossier.
 
 ```powershell
 python -m src.cli handoff
@@ -77,12 +77,12 @@ Each run writes `red_trace_report.json` and `soar_audit.jsonl` under `output/red
 
 From the Blue Team directory, with the handoff dependencies installed and a completed handoff run, start the local simulation with `python -m src.live_soc --port 8793`. Open http://127.0.0.1:8793/ in one tab. Use `--run output/handoff/<run-id>` to select an older trusted run.
 
-**Start stream** scores five held-out UNSW-NB15 flows per cycle. **Pause stream** stops scheduling batches. **+ 10 flows** processes one batch. Streaming stops when the tab closes or all 1,800 test rows have been scored. Reloading resumes at the saved position with streaming paused.
+**Start stream** scores five held-out UNSW-NB15 flows per cycle. **Pause stream** stops scheduling batches. **+ 10 flows** processes one batch. Streaming stops when the tab closes or all test rows for the selected run have been scored. Reloading resumes at the saved position with streaming paused.
 
 **Approve** records simulated containment. **Reject** marks a false positive. Decisions are final for that run and do not affect network traffic. The server appends flows and decisions to `live_audit.jsonl` alongside the original report. The audit download includes both journals. The scenario and model tables describe the original run.
 ## Remise Blue Team v2
 
-Depuis le dossier Blue Team avec les dépendances installées et le CSV de référence dans le dossier data du dépôt, exécuter les deux commandes suivantes.
+Télécharger les [deux fichiers officiels UNSW-NB15](https://research.unsw.edu.au/projects/unsw-nb15-dataset) et placer `UNSW_NB15_training-set.csv` (175 341 flux) et `UNSW_NB15_testing-set.csv` (82 332 flux) dans le dossier `data/` du dépôt. Depuis `blue teaming`, avec les dépendances installées, lancer les commandes suivantes.
 
 ```powershell
 python -m src.cli handoff-v2
@@ -91,12 +91,14 @@ python -m src.live_soc --port 8794
 
 Ouvrir http://127.0.0.1:8794/. Le serveur sélectionne la dernière exécution complète. Utiliser `--run output/handoff/<exécution>` pour revenir à une session précise. La commande `handoff` reste disponible pour la v1.
 
-La v2 utilise le jeu complet, dédoublonne sur les 22 variables brutes et réserve les traces fournies avant la séparation stratifiée (30 % de test, puis 15 % du reste pour la validation, graine 42). Les huit protocoles principaux, les catégories de service et d’état et la normalisation sont appris uniquement sur l’entraînement. Les classifieurs supervisés pondèrent les classes. Chacun maximise le rappel de validation avec au plus 5 % de faux positifs. Le taux sur le test peut dépasser ce budget. Le modèle E5 ignore les deux variables TTL. Son seuil est appliqué au rejeu et au flux simulé.
+La validation utilise 15 % du fichier d’entraînement officiel, avec stratification et graine 42. Les 149 039 flux d’entraînement restants servent à ajuster le prétraitement et les modèles. Les seuils des classifieurs supervisés maximisent le rappel de validation avec au plus 5 % de faux positifs. L’évaluation finale conserve les 82 332 flux officiels de test dans l’ordre du fichier. Le rapport enregistre le nombre de lignes et le SHA-256 de chaque fichier. Le modèle E5 ignore les deux variables TTL. Son seuil est appliqué au rejeu et au flux simulé.
+
+Pour utiliser des chemins personnalisés, passer `--train-dataset <train.csv> --dataset <test.csv>` à `handoff-v2` et `--dataset <test.csv>` au serveur live. Le test doit correspondre à la copie utilisée pour les preuves de rejeu, vérifiée par SHA-256.
 
 Chaque exécution a son propre journal. Le champ `supplied_training` provient des agrégats de cinq essais du rapport fourni, conservés dans `data/red_handoff/training_v2.json` avec le SHA-256 du fichier source. Ces résultats sont distincts de la mesure locale TensorFlow. Les traces et scénarios communs aux deux versions sont réutilisés.
 
-### Vérification locale du détecteur E5
+### Mesures historiques du détecteur E5
 
-L’exécution du 20 décembre 2026 sur le commit `de4abbe`, avec Python 3.12, TensorFlow 2.21.0 et le CSV UNSW-NB15 de référence vérifié par SHA-256, a évalué 15 937 flux de test. Le seuil de 0,63645 a donné 4,97 % de faux positifs sur la validation. Sur le test, le rappel était de 81,47 % et le taux de faux positifs de 6,04 % (614 faux positifs sur 10 168 flux bénins).
+L’exécution du 20 décembre 2026 sur le commit `de4abbe` utilisait un redécoupage du seul fichier `testing-set`, avec 15 937 flux réservés à l’évaluation. Le seuil de 0,63645 a donné 4,97 % de faux positifs sur la validation. Sur ce découpage historique, le rappel était de 81,47 % et le taux de faux positifs de 6,04 % (614 faux positifs sur 10 168 flux bénins). Le bilan R3 en cinq tours utilise aussi ce découpage historique.
 
 Le rapport source `data/red_handoff/red_team_v2_report.json` a le SHA-256 indiqué par `source_sha256` dans `training_v2.json`. Les cinq graines et les 24 agrégats des six configurations correspondent exactement. La règle dans `.gitattributes` préserve les octets du rapport lors des opérations Git.

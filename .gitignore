@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 output/
 /data/UNSW_NB15_testing-set.csv
+/data/UNSW_NB15_training-set.csv

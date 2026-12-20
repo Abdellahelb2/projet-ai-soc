@@ -1,5 +1,6 @@
-"""Blue v2 training and evaluation on the complete deduplicated benchmark."""
+"""Blue v2 training and evaluation on the official UNSW-NB15 partitions."""
 from datetime import datetime, timezone
+import hashlib
 import json
 
 import joblib
@@ -14,7 +15,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.utils.class_weight import compute_class_weight
 from tensorflow import keras
 
-from .data_prep import NUMERIC_FEATURES, CATEGORICAL_FEATURES, _restore_red_network_trace
+from .data_prep import DEFAULT_UNSW_TRAIN_PATH, NUMERIC_FEATURES, CATEGORICAL_FEATURES, _restore_red_network_trace
 from .detectors import evaluate_predictions
 from .handoff import (HANDOFF, LOGIN_ID, HTTP_ID, RED_NETWORK_SCENARIO_ID, _read_proof,
                       _replay_logs, _replay_network, _replay_summary_csv)
@@ -24,9 +25,11 @@ from .rl_triage import train_rl_triage_agent
 
 FIELDS = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 BUDGET = 0.05
+OFFICIAL_SPLIT = "unsw-nb15-official"
 
 
 def load_split(path, scenario):
+    """Reproduce the testing-set-only split used by archived Blue v2 reports."""
     raw = pd.read_csv(path)
     trace = _restore_red_network_trace(raw, path, scenario)
     columns = list(FIELDS)
@@ -45,6 +48,40 @@ def load_split(path, scenario):
         split[name] = frame[columns].reset_index(drop=True)
         split["y_" + name] = frame.label.astype(int).reset_index(drop=True)
         split["profile"]["validation_count" if name == "val" else name + "_count"] = len(frame)
+    return split
+
+
+def read_official_partition(path):
+    with path.open("rb") as file:
+        digest = hashlib.file_digest(file, "sha256").hexdigest()
+        file.seek(0)
+        frame = pd.read_csv(file)
+    columns = list(FIELDS) + ["label"]
+    missing = set(columns).difference(frame.columns)
+    if missing:
+        raise ValueError(f"Missing UNSW-NB15 columns in {path}: {', '.join(sorted(missing))}")
+    if frame[columns].isna().any().any() or not np.isfinite(frame[list(NUMERIC_FEATURES)]).all().all():
+        raise ValueError(f"Missing or non-finite UNSW-NB15 values in {path}")
+    if set(frame.label.unique()) != {0, 1}:
+        raise ValueError(f"Expected both binary UNSW-NB15 labels in {path}")
+    return frame, {"file": path.name, "sha256": digest, "rows": len(frame)}
+
+
+def load_official_split(train_path, test_path, scenario):
+    training, train_source = read_official_partition(train_path)
+    test, test_source = read_official_partition(test_path)
+    if train_source["sha256"] == test_source["sha256"]:
+        raise ValueError("Provide separate official training and testing CSVs")
+    trace = _restore_red_network_trace(test, test_path, scenario)
+    train, val = train_test_split(training, test_size=0.15, stratify=training.label, random_state=42)
+    split = {"trace": trace, "profile": {
+        "protocol": OFFICIAL_SPLIT, "train_source": train_source, "test_source": test_source,
+        "random_state": 42, "validation_fraction": 0.15,
+        "train_count": len(train), "validation_count": len(val), "test_count": len(test),
+    }}
+    for name, frame in (("train", train), ("val", val), ("test", test)):
+        split[name] = frame[list(FIELDS)].reset_index(drop=True)
+        split["y_" + name] = frame.label.astype(int).reset_index(drop=True)
     return split
 
 
@@ -82,13 +119,13 @@ class DetectorV2:
         return (self.predict_proba(frame) >= self.threshold).astype(int)
 
 
-def run_v2(csv_path, output):
+def run_v2(csv_path, output, *, train_path=DEFAULT_UNSW_TRAIN_PATH):
     login, network, http = [_read_proof(HANDOFF, key) for key in (LOGIN_ID, RED_NETWORK_SCENARIO_ID, HTTP_ID)]
     events = [json.loads(line) for line in (HANDOFF / "blue_team_http_logs.jsonl").read_text().splitlines()]
     if events != http["proof"]["events"]:
         raise ValueError("HTTP replay does not match the evidence")
     reference = json.loads((HANDOFF / "training_v2.json").read_text(encoding="utf8"))
-    split = load_split(csv_path, network)
+    split = load_official_split(train_path, csv_path, network)
     protocols = split["train"].proto.value_counts().head(8).index.tolist()
     encoder = ColumnTransformer([
         ("numeric", StandardScaler(), list(NUMERIC_FEATURES)),

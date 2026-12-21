@@ -1327,5 +1327,40 @@
     ],
     "hash": "0ea9c6ae94239bb69555a49f72688516028dabc9daec66d0ae77e8fc214ddb59",
     "human_validation": "simulation only"
+  },
+  "observed_metrics": {
+    "status_codes": {
+      "200": 23,
+      "401": 29,
+      "403": 13,
+      "404": 24,
+      "500": 11
+    },
+    "error_responses": 77,
+    "final_http_error_rate": 0.77,
+    "requests_to_login_admin": 35,
+    "paths": {
+      "/profile": 16,
+      "/api/status": 22,
+      "/login": 22,
+      "/search": 27,
+      "/admin": 13
+    }
+  },
+  "blue_response": {
+    "blue_handoff_version": 2,
+    "blue_report": "blue teaming/output/handoff/20261220T214818819742Z/blue_handoff_report.json",
+    "blue_generated_at": "2026-12-20T21:48:18.819742+00:00",
+    "mode": "simulation only (SOAR actions simulated, no real blocking)",
+    "detected": true,
+    "delay_ms": 4000.0,
+    "delay_basis": "trace_timestamp",
+    "playbooks": [
+      "PB-05-HTTP-ERROR-TRIAGE"
+    ],
+    "events_replayed": 100,
+    "processing_ms": 4.048,
+    "first_alert_id": "SYN-HTTP-0005",
+    "pipeline": "log replay through Blue SOAR triage (D1-D5)"
   }
 }

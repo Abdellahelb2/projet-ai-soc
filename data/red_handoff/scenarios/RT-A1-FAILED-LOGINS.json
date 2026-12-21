@@ -927,5 +927,30 @@
     ],
     "hash": "f34051795ef952cd2346d464dbf0d446da5e8420833e4fbfbde3d46a107c8519",
     "human_validation": "simulation only"
+  },
+  "observed_metrics": {
+    "failed_events": 100,
+    "failed_login_rate": 1.0,
+    "distinct_sources": 1,
+    "interval_s": 1,
+    "network_actions": [
+      "none"
+    ]
+  },
+  "blue_response": {
+    "blue_handoff_version": 2,
+    "blue_report": "blue teaming/output/handoff/20261220T214818819742Z/blue_handoff_report.json",
+    "blue_generated_at": "2026-12-20T21:48:18.819742+00:00",
+    "mode": "simulation only (SOAR actions simulated, no real blocking)",
+    "detected": true,
+    "delay_ms": 4000.0,
+    "delay_basis": "trace_timestamp",
+    "playbooks": [
+      "PB-01-BRUTE-FORCE"
+    ],
+    "events_replayed": 100,
+    "processing_ms": 4.081,
+    "first_alert_id": "SYN-LOGIN-0005",
+    "pipeline": "log replay through Blue SOAR triage (D1-D5)"
   }
 }

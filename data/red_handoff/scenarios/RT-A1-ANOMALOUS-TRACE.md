@@ -26,3 +26,14 @@ Read-only stratified slice from public benchmark data/UNSW_NB15_testing-set.csv.
 ## Limitations
 - Offline benchmark replay; timing is not live telemetry
 - Benchmark labels do not replace analyst validation in production
+
+## Observed Metrics
+- Flows: `55` attacks / `45` normal
+- Attack categories: Generic 23, Exploits 11, Fuzzers 7, Reconnaissance 7, DoS 4, Shellcode 2, Analysis 1
+
+## Blue Team Response (R1 → R3)
+- Blue run: `blue teaming/output/handoff/20261220T214818819742Z` (detector `e5_detector`, threshold `0.6364`, simulation only)
+- Detected: **yes**: first true positive 49 ms after replay start (local replay time, not live telemetry)
+- Playbook: `PB-04-RECON-TRIAGE`
+- Per-flow result: 49/55 attacks detected (recall `0.8909`), 2 false positives on 45 normal flows, ROC-AUC `0.9863`
+- Missed attacks by category: 3 Reconnaissance, 3 Fuzzers.

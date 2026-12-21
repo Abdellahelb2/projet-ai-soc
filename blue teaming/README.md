@@ -91,6 +91,8 @@ python -m src.live_soc --port 8794
 
 Ouvrir http://127.0.0.1:8794/. Le serveur sélectionne la dernière exécution complète. Utiliser `--run output/handoff/<exécution>` pour revenir à une session précise. La commande `handoff` reste disponible pour la v1.
 
+Le sélecteur **Detector** alterne entre E5 et le Random Forest avec toutes les variables. Les deux modèles analysent les mêmes flux dans le même ordre, avec leurs seuils respectifs. Le tableau **Latest flows compared** affiche les scores et alertes des deux modèles pour chaque flux récent. Les décisions et les journaux du flux sont propres à chaque modèle. Les alertes du rejeu des scénarios restent dans la vue E5. Les nouvelles exécutions enregistrent `random_forest.joblib` avec les autres modèles. Relancer `handoff-v2` pour activer le comparatif sur une ancienne exécution sans ce fichier.
+
 La validation utilise 15 % du fichier d’entraînement officiel, avec stratification et graine 42. Les 149 039 flux d’entraînement restants servent à ajuster le prétraitement et les modèles. Les seuils des classifieurs supervisés maximisent le rappel de validation avec au plus 5 % de faux positifs. L’évaluation finale conserve les 82 332 flux officiels de test dans l’ordre du fichier. Le rapport enregistre le nombre de lignes et le SHA-256 de chaque fichier. Le modèle E5 ignore les deux variables TTL. Son seuil est appliqué au rejeu et au flux simulé.
 
 Pour utiliser des chemins personnalisés, passer `--train-dataset <train.csv> --dataset <test.csv>` à `handoff-v2` et `--dataset <test.csv>` au serveur live. Le test doit correspondre à la copie utilisée pour les preuves de rejeu, vérifiée par SHA-256.

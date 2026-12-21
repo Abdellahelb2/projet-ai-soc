@@ -46,6 +46,7 @@ select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid va
 @media(max-width:680px){.rail-footer{display:flex;gap:12px;margin:0;padding:0 12px;font-size:11px}.rail-footer strong,.mode,.nav svg{display:none}.nav a{font-size:12px}.path{font-size:12px}.search{width:150px}.ringbox{gap:20px}}
 
 #stream-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+#model-control:not([hidden]){display:inline-flex;align-items:center;gap:8px}
 #feedback{color:var(--teal);font-size:13px}
 #queue td:last-child{white-space:nowrap}
 #queue button{min-height:28px;padding:3px 8px;margin-right:5px}
@@ -64,12 +65,13 @@ select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid va
 <a href="#scenarios">Scenarios</a>
 <a href="#models">Detection models</a>
 </nav>
-<div class="rail-footer"><strong>Run exports</strong><a download href="blue_handoff_report.json">↓ Full report</a><a download href="soar_audit.jsonl">↓ Audit log</a></div></aside>
+<div class="rail-footer"><strong>Run exports</strong><a download href="blue_handoff_report.json">↓ Full report</a><a id="audit-download" download href="soar_audit.jsonl">↓ Audit log</a></div></aside>
 <div class="workspace" id="overview"><header class="topbar"><span class="path">SOC workspace &nbsp; / &nbsp; UNSW-NB15</span><div class="top-actions"><span class="mode">Offline replay</span><button class="button" id="theme">Light mode</button></div></header>
 <main><div class="page-head"><div><h1>Security overview</h1><p class="subtitle" id="date"></p></div><button class="button primary" id="pending">Review pending alerts →</button></div>
 <div id="stream-tools" hidden>
 <button class="button primary" id="play">▶ Start stream</button>
 <button class="button" id="batch">+ 10 flows</button>
+<label id="model-control" hidden>Detector <select id="detector"></select></label>
 <span id="progress"></span><span id="feedback" role="status"></span></div>
 <dl class="stats"></dl>
 <div class="charts">
@@ -78,6 +80,8 @@ select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid va
 <div class="note"><span style="color:#50bfff">━━</span> Probability &nbsp; &nbsp; <span style="color:#ffaf56">┄┄</span> Detection threshold <span id="threshold"></span></div></article>
 <article class="panel"><div class="panel-head"><h2>Alerts by severity</h2><small>All alerts</small></div><div class="ringbox"><div id="ring"></div><div id="legend"></div></div></article>
 </div>
+<section id="comparison" class="panel" hidden><div class="panel-head"><h2>Latest flows compared</h2><small>Same test rows, each model’s own threshold</small></div>
+<div class="table-wrap"><table><thead><tr><th>Event ID</th><th>E5 score</th><th>E5 alert</th><th>Random Forest score</th><th>Random Forest alert</th></tr></thead><tbody></tbody></table></div></section>
 <section id="alerts" class="panel"><div class="panel-head"><h2>Alert queue &nbsp;<span id="count"></span></h2>
 <div class="actions"><input id="search" class="search" type="search" placeholder="Search alerts" aria-label="Search alerts"><select id="severity" aria-label="Severity"><option value="">All severities</option></select>
 <select id="status" aria-label="Status"><option value="">All statuses</option><option>Needs review</option><option>Auto-triaged</option></select></div></div>

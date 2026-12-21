@@ -6,10 +6,12 @@ from threading import Lock
 from pathlib import Path
 from string import Template
 from datetime import datetime, timezone
+from urllib.parse import parse_qs, urlsplit
 
 from .soar import DETECTION_THRESHOLD, append_soar_audit, record_analyst_decision
 
 ROOT = Path(__file__).resolve().parents[1]
+MODEL_NAMES = {"e5": "E5", "random_forest": "Random Forest"}
 
 
 def records(path):
@@ -21,18 +23,22 @@ def records(path):
 
 
 class Session:
-    def __init__(self, directory, report, features, labels, score, classify):
+    def __init__(self, directory, report, features, labels, score, classify, *, model="e5", threshold=None):
         self.directory = directory
         self.report = report
         self.features = features
         self.labels = labels
         self.score = score
         self.classify = classify
-        self.journal = directory / "live_audit.jsonl"
+        self.threshold = report.get("detection_threshold", DETECTION_THRESHOLD) if threshold is None else threshold
+        self.replay = directory / "soar_audit.jsonl" if model == "e5" else None
+        journal_name = "live_audit.jsonl" if model == "e5" else f"live_audit_{model}.jsonl"
+        self.journal = directory / journal_name
         self.alerts = {}
         self.flows = []
-        for entry in records(directory / "soar_audit.jsonl"):
-            self.apply(entry)
+        if self.replay is not None:
+            for entry in records(self.replay):
+                self.apply(entry)
         for entry in records(self.journal):
             self.apply(entry)
 
@@ -57,7 +63,7 @@ class Session:
             index = start + offset
             key = f"LIVE-{index + 1:06d}"
             probability = float(value)
-            if probability >= self.report.get("detection_threshold", DETECTION_THRESHOLD):
+            if probability >= self.threshold:
                 entry = self.classify(self.journal, key, probability, int(self.labels.iloc[index]))
             else:
                 entry = dict(event_id=key, event_type="below_threshold",
@@ -77,16 +83,59 @@ class Session:
         return dict(alerts=list(reversed(self.alerts.values())), recent=self.flows[-100:],
                     streamed=len(self.flows), total=len(self.features))
 
-    def page(self):
+    def page(self, state=None):
         source = Path(__file__).with_name("handoff_report.html")
-        payload = json.dumps(dict(report=self.report, audit=[], live=self.state()))
+        payload = json.dumps(dict(report=self.report, audit=[], live=self.state() if state is None else state))
         return Template(source.read_text(encoding="utf-8")).substitute(
             data=payload.replace("<", r"\u003c"),
             css=source.with_name("dashboard.css").read_text(encoding="utf-8"),
             script=source.with_suffix(".js").read_text(encoding="utf-8"))
 
 
+class ModelComparison:
+    def __init__(self, sessions):
+        self.sessions = sessions
+        self.total = len(sessions["e5"].features)
+        self.stream_to(max(len(session.flows) for session in sessions.values()))
+
+    def stream_to(self, end):
+        for session in self.sessions.values():
+            while len(session.flows) < end:
+                session.stream(min(1000, end - len(session.flows)))
+
+    def stream(self, count):
+        start = max(len(session.flows) for session in self.sessions.values())
+        if start >= self.total:
+            self.stream_to(self.total)
+            raise ValueError("All test flows have been processed.")
+        self.stream_to(min(start + count, self.total))
+
+    def state(self, model):
+        session = self.sessions[model]
+        state = session.state()
+        state.update(model=model, models={key: MODEL_NAMES[key] for key in self.sessions},
+                     threshold=session.threshold)
+        if "random_forest" not in self.sessions:
+            return state
+        e5 = self.sessions["e5"]
+        forest = self.sessions["random_forest"]
+        end = min(len(e5.flows), len(forest.flows))
+        start = max(0, end - 10)
+        state["comparison"] = [
+            {"event_id": first["event_id"],
+             "e5": first["attack_probability"], "e5_alert": first["event_id"] in e5.alerts,
+             "random_forest": second["attack_probability"], "random_forest_alert": second["event_id"] in forest.alerts}
+            for first, second in zip(e5.flows[start:end], forest.flows[start:end])
+        ]
+        return state
+
+
 class Handler(BaseHTTPRequestHandler):
+    def route(self):
+        url = urlsplit(self.path)
+        model = parse_qs(url.query).get("model", ["e5"])[0]
+        return url.path, model, self.server.comparison.sessions.get(model)
+
     def reply(self, data, mime="application/json", status=200):
         if not isinstance(data, bytes):
             data = (data if isinstance(data, str) else json.dumps(data)).encode()
@@ -108,18 +157,20 @@ class Handler(BaseHTTPRequestHandler):
             self.read_page()
 
     def read_page(self):
-        session = self.server.session
         if not self.allowed():
             return self.send_error(403)
-        if self.path in ("/", "/index.html"):
-            return self.reply(session.page(), "text/html")
-        if self.path == "/api/state":
-            return self.reply(session.state())
-        if self.path == "/soar_audit.jsonl":
-            original = (session.directory / "soar_audit.jsonl").read_bytes()
+        path, model, session = self.route()
+        if session is None:
+            return self.reply({"error": "Unknown detector."}, status=400)
+        if path in ("/", "/index.html"):
+            return self.reply(session.page(self.server.comparison.state(model)), "text/html")
+        if path == "/api/state":
+            return self.reply(self.server.comparison.state(model))
+        if path == "/soar_audit.jsonl":
+            original = session.replay.read_bytes() if session.replay is not None else b""
             extra = session.journal.read_bytes() if session.journal.exists() else b""
-            return self.reply(original.rstrip() + b"\n" + extra, "application/x-ndjson")
-        if self.path == "/blue_handoff_report.json":
+            return self.reply(b"\n".join(part for part in (original.rstrip(), extra) if part), "application/x-ndjson")
+        if path == "/blue_handoff_report.json":
             return self.reply(session.report)
         self.send_error(404)
 
@@ -132,7 +183,9 @@ class Handler(BaseHTTPRequestHandler):
         if (not self.allowed() or self.headers.get("Origin") != "http://" + self.headers["Host"]
                 or self.headers.get_content_type() != "application/json"):
             return self.send_error(403)
-        session = self.server.session
+        path, model, session = self.route()
+        if session is None:
+            return self.reply({"error": "Unknown detector."}, status=400)
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if not 0 < length <= 1024:
@@ -140,15 +193,15 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(length))
             if not isinstance(body, dict):
                 raise ValueError("Expected an object.")
-            if self.path == "/api/stream" and type(body.get("count")) is int and body["count"] in (5, 10):
-                session.stream(body["count"])
-            elif self.path == "/api/action":
+            if path == "/api/stream" and type(body.get("count")) is int and body["count"] in (5, 10):
+                self.server.comparison.stream(body["count"])
+            elif path == "/api/action":
                 session.decide(body.get("event_id"), body.get("decision"))
             else:
                 return self.send_error(404)
         except ValueError as exc:
             return self.reply({"error": str(exc)}, status=400)
-        self.reply(session.state())
+        self.reply(self.server.comparison.state(model))
 
 
 def main():
@@ -166,8 +219,9 @@ def main():
     if not directory:
         parser.error("Run python -m src.cli handoff-v2 first")
     report = json.loads((directory / "blue_handoff_report.json").read_text(encoding="utf-8"))
+    forest_path = None
     if report.get("version") == 2:
-        from .handoff_v2 import DetectorV2, OFFICIAL_SPLIT, load_split, read_official_partition
+        from .handoff_v2 import DetectorV2, OFFICIAL_SPLIT, RANDOM_FOREST_FILE, load_split, read_official_partition
 
         detector = DetectorV2.load(directory)
         profile = report["split"]
@@ -176,6 +230,7 @@ def main():
             if source["sha256"] != profile["test_source"]["sha256"] or len(test) != profile["test_count"]:
                 parser.error("The testing CSV differs from the selected run.")
             split = {"test": test, "y_test": test.label.astype(int), "profile": profile}
+            forest_path = directory / RANDOM_FOREST_FILE
         else:
             scenario = _read_proof(HANDOFF, RED_NETWORK_SCENARIO_ID)
             split = load_split(args.dataset, scenario)
@@ -187,14 +242,29 @@ def main():
         parser.error("The data split differs from the selected run.")
     q, _ = train_rl_triage_agent(episodes=3000, eval_episodes=600, random_state=42)
 
-    def classify(path, key, probability, label):
-        return _alert(path, q, key, "network_flow", probability, label, report["detection_threshold"])
+    def make_session(model, score, threshold):
+        def classify(path, key, probability, label):
+            return _alert(path, q, key, "network_flow", probability, label, threshold)
+
+        return Session(directory, report, split["test"], split["y_test"], score, classify,
+                       model=model, threshold=threshold)
+
+    sessions = {"e5": make_session("e5", detector.predict_proba, report["detection_threshold"])}
+    if forest_path is not None and forest_path.is_file():
+        import joblib
+
+        forest = joblib.load(forest_path)
+        threshold = report["operating_points"]["all_features"]["threshold"]
+
+        def score_forest(frame):
+            return forest.predict_proba(detector.transform(frame))[:, 1]
+
+        sessions["random_forest"] = make_session("random_forest", score_forest, threshold)
 
     # Serialize mutations so simultaneous decisions cannot both succeed.
     with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
         server.lock = Lock()
-        server.session = Session(directory, report, split["test"], split["y_test"],
-                                 detector.predict_proba, classify)
+        server.comparison = ModelComparison(sessions)
         print(f"Live SOC simulation at http://127.0.0.1:{args.port}", flush=True)
         server.serve_forever()
 

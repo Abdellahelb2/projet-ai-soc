@@ -26,3 +26,13 @@ Local synthetic event generator; no real credentials, accounts, or network socke
 ## Limitations
 - Synthetic pattern only; not evidence of a real attacker
 - No network traffic or real account access performed
+
+## Observed Metrics
+- Failed logins: `100/100` (rate `1.0`, above the 0.25 hypothesis threshold)
+- Single source: `LAB-SYNTH-ONLY`; one event per second; `network_action=none` for all events
+
+## Blue Team Response (R1 → R3)
+- Blue run: `blue teaming/output/handoff/20261220T214818819742Z` (log replay through the Blue SOAR pipeline, simulation only)
+- Detected: **yes**: first alert `SYN-LOGIN-0005` (5th event), 4 s after the first event (trace timestamps)
+- Playbook: `PB-01-BRUTE-FORCE`
+- Conclusion: hypothesis confirmed; detection after 5 failures is consistent with a brute-force rule

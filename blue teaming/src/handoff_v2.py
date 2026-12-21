@@ -26,6 +26,7 @@ from .rl_triage import train_rl_triage_agent
 FIELDS = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 BUDGET = 0.05
 OFFICIAL_SPLIT = "unsw-nb15-official"
+RANDOM_FOREST_FILE = "random_forest.joblib"
 
 
 def load_split(path, scenario):
@@ -109,11 +110,14 @@ class DetectorV2:
         model = keras.models.load_model(directory / "e5_detector.keras", compile=False)
         return cls(model, **joblib.load(directory / "preprocessing.joblib"))
 
-    def predict_proba(self, frame):
+    def transform(self, frame):
         values = self.encoder.transform(prepare(frame, self.protocols)).astype(np.float32)
         if not np.isfinite(values).all():
             raise ValueError("Non-finite inputs")
-        return self.model(values, training=False).numpy().ravel()
+        return values
+
+    def predict_proba(self, frame):
+        return self.model(self.transform(frame), training=False).numpy().ravel()
 
     def predict(self, frame):
         return (self.predict_proba(frame) >= self.threshold).astype(int)
@@ -162,6 +166,8 @@ def run_v2(csv_path, output, *, train_path=DEFAULT_UNSW_TRAIN_PATH):
         rf = RandomForestClassifier(n_estimators=150, class_weight="balanced", random_state=42, n_jobs=2)
         rf.fit(train[:, keep], y)
         measure(name, lambda x: rf.predict_proba(x[:, keep])[:, 1])
+        if name == "all_features":
+            joblib.dump(rf, output / RANDOM_FOREST_FILE, compress=3)
     iso = IsolationForest(random_state=42).fit(train[y.to_numpy() == 0])
     metrics["isolation_forest_triage"] = evaluate_predictions(ty, iso.predict(test) == -1, -iso.decision_function(test))
     q, triage = train_rl_triage_agent(episodes=3000, eval_episodes=600, random_state=42)

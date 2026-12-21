@@ -26,3 +26,13 @@ Local synthetic HTTP access-log generator for Blue Team ingestion; no live web r
 ## Limitations
 - Synthetic log pattern only; no live HTTP server or website contacted
 - Status codes and paths are simulated for Blue Team triage testing
+
+## Observed Metrics
+- Error responses: `77/100` (401: 29, 404: 24, 403: 13, 500: 11); final error rate `0.77`
+- Requests to sensitive paths: `/login` 22, `/admin` 13
+
+## Blue Team Response (R1 → R3)
+- Blue run: `blue teaming/output/handoff/20261220T214818819742Z` (log replay through the Blue SOAR pipeline, simulation only)
+- Detected: **yes**: first alert `SYN-HTTP-0005` (5th event), 4 s after the first event (trace timestamps)
+- Playbook: `PB-05-HTTP-ERROR-TRIAGE`
+- Conclusion: hypothesis confirmed; sustained 4xx/5xx rate triggers HTTP triage

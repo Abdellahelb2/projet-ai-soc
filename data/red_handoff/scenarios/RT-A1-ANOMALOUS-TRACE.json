@@ -1227,5 +1227,48 @@
     ],
     "hash": "734fe6642edf758f7c94d7d9149426b49d202fe8e7bf0bef47392489c3c0a559",
     "human_validation": "read-only replay"
+  },
+  "observed_metrics": {
+    "attack_flows": 55,
+    "normal_flows": 45,
+    "attack_categories": {
+      "Fuzzers": 7,
+      "Generic": 23,
+      "Exploits": 11,
+      "DoS": 4,
+      "Reconnaissance": 7,
+      "Shellcode": 2,
+      "Analysis": 1
+    }
+  },
+  "blue_response": {
+    "blue_handoff_version": 2,
+    "blue_report": "blue teaming/output/handoff/20261220T214818819742Z/blue_handoff_report.json",
+    "blue_generated_at": "2026-12-20T21:48:18.819742+00:00",
+    "detector": "e5_detector (TTL features excluded)",
+    "detection_threshold": 0.6364,
+    "mode": "simulation only (SOAR actions simulated, no real blocking)",
+    "detected": true,
+    "delay_ms": 49.384,
+    "delay_basis": "local_replay_to_first_true_positive",
+    "playbooks": [
+      "PB-04-RECON-TRIAGE"
+    ],
+    "events_replayed": 100,
+    "processing_ms": 2190.952,
+    "metrics": {
+      "tp": 49,
+      "fn": 6,
+      "fp": 2,
+      "tn": 43,
+      "recall": 0.8909,
+      "precision": 0.9608,
+      "false_positive_rate": 0.0444,
+      "roc_auc": 0.9863
+    },
+    "missed_by_category": {
+      "Reconnaissance": 3,
+      "Fuzzers": 3
+    }
   }
 }
